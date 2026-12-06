@@ -69,7 +69,7 @@ export default function Profile() {
       <div className="section">
         <div className="group"><button className="row danger" onClick={() => setExcluir(true)}>Excluir minha conta</button></div>
       </div>
-      <p className="footnote center mt24">Orelha · versão 1.3</p>
+      <p className="footnote center mt24">Orelha · versão 1.4</p>
 
       {editar && (
         <EditarCampo {...editar} onClose={() => setEditar(null)} onSalvar={async (v) => {

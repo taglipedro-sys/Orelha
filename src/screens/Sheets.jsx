@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Alert, Icon, Sheet, Stepper, dataCurta } from '../ui.jsx'
-import { formatarDuracao, mediaParaEstimativa, tempoSessao } from '../lib/calc.js'
+import { formatarDuracao, mediaDoLivro, tempoSessao } from '../lib/calc.js'
 
 const salvarBtn = (onClick, disabled, label = 'Salvar') => (
   <button className="nav-btn right" style={{ fontWeight: 600 }} disabled={disabled} onClick={onClick}>{label}</button>
@@ -88,7 +88,7 @@ export function Lancar({ leitura: l, onClose }) {
   const [salvando, setSalvando] = useState(false)
 
   const lidas = Math.max(0, (pagina || 0) - l.pagina_atual)
-  const media = mediaParaEstimativa(sessoes.filter((s) => s.leitura_id === l.id), sessoes)
+  const media = mediaDoLivro(sessoes.filter((s) => s.leitura_id === l.id))
   const estimadoMin = media ? Math.max(1, Math.round((media.seg * lidas) / 60)) : null
   const minutos = minEditado ?? estimadoMin
   const valido = lidas > 0 && minutos > 0 && (quando !== 'outro' || outroDia)
@@ -126,11 +126,11 @@ export function Lancar({ leitura: l, onClose }) {
               <div className="muted" style={{ fontSize: 15 }}>Estimamos</div>
               <div className="n">~{formatarDuracao((minutos || 0) * 60)}</div>
               <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-                pela sua média {media.origem === 'livro' ? 'neste livro' : 'geral'} ({Math.round(3600 / media.seg)} págs./hora)
+                pela sua média neste livro ({Math.round(3600 / media.seg)} págs./hora)
               </div>
             </>
           ) : (
-            <div className="muted" style={{ fontSize: 15 }}>Ainda não temos sua média de leitura. Quanto tempo você leu?</div>
+            <div className="muted" style={{ fontSize: 15 }}>Este livro ainda não tem leitura cronometrada, então não há média para estimar. Quanto tempo você leu?</div>
           )}
           <label className="row" style={{ background: 'var(--card-2)', borderRadius: 10, marginTop: 12 }}>
             <span className="grow" style={{ textAlign: 'left' }}>{media ? 'Ajustar minutos' : 'Minutos'}</span>

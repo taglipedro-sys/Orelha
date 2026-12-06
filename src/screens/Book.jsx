@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Alert, Cover, Icon, ProgressBar, Screen, Sheet, dataCurta } from '../ui.jsx'
 import { BotoesCapa } from './EscolherCapa.jsx'
-import { formatarDuracao, mediaParaEstimativa, paginasSessao, progresso, tempoSessao, totalSegundos } from '../lib/calc.js'
+import { formatarDuracao, mediaDoLivro, paginasSessao, progresso, tempoSessao, totalSegundos } from '../lib/calc.js'
 
 const ROTULO = { lendo: 'Lendo', quero_ler: 'Quero ler', lido: 'Lido', pausado: 'Pausado' }
 
@@ -27,7 +27,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
 
   const doLivro = sessoes.filter((s) => s.leitura_id === id && s.fim)
   const total = totalSegundos(doLivro)
-  const media = mediaParaEstimativa(doLivro, sessoes)
+  const media = mediaDoLivro(doLivro)
   const faltam = l.paginas_total - l.pagina_atual
   const estimativaFalta = media && faltam > 0 ? media.seg * faltam : null
   const pph = media ? Math.round(3600 / media.seg) : null
@@ -88,7 +88,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
           <div><div className="n">{pph || '—'}</div><div className="l">págs. por hora</div></div>
           <div><div className="n">{l.status === 'lido' ? '✓' : estimativaFalta ? `~${formatarDuracao(estimativaFalta, true)}` : '—'}</div><div className="l">{l.status === 'lido' ? 'concluído' : 'para terminar'}</div></div>
         </div>
-        {media?.origem === 'geral' && l.status !== 'lido' && <p className="footnote">Estimativa pela sua média geral. Fica mais precisa conforme você lê este livro.</p>}
+        {!media && l.status !== 'lido' && <p className="footnote">A velocidade e o tempo para terminar aparecem depois da primeira leitura cronometrada deste livro.</p>}
       </div>
 
       <div className="section">
