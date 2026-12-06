@@ -10,6 +10,7 @@ export default function AddBook({ onClose, onAdicionado }) {
   const [resultados, setResultados] = useState(null)
   const [buscando, setBuscando] = useState(false)
   const [erroBusca, setErroBusca] = useState(null)
+  const [aviso, setAviso] = useState(null)
   const [escolhido, setEscolhido] = useState(null)
 
   async function buscar(termo = q) {
@@ -17,7 +18,9 @@ export default function AddBook({ onClose, onAdicionado }) {
     setBuscando(true)
     setErroBusca(null)
     try {
-      setResultados(await buscarLivros(termo))
+      const r = await buscarLivros(termo)
+      setResultados(r.livros)
+      setAviso(r.aviso)
     } catch (e) {
       setErroBusca(e.message)
       setResultados([])
@@ -48,6 +51,7 @@ export default function AddBook({ onClose, onAdicionado }) {
 
       {buscando && <div className="spinner" />}
       {erroBusca && <div className="pad"><div className="msg err">{erroBusca}</div></div>}
+      {aviso && !buscando && <p className="footnote" style={{ margin: '10px 20px 0' }}>{aviso}</p>}
 
       {resultados && !buscando && (
         <div className="section" style={{ marginTop: 16 }}>
@@ -59,7 +63,8 @@ export default function AddBook({ onClose, onAdicionado }) {
                   <Cover livro={b} w={44} />
                   <div className="grow">
                     <div className="title" style={{ whiteSpace: 'normal' }}>{b.titulo}</div>
-                    <div className="meta">{[b.autores, b.paginas_padrao && `${b.paginas_padrao} págs.`].filter(Boolean).join(' · ')}</div>
+                    <div className="meta">{b.autores}</div>
+                    <div className="meta">{[b.editora, b.ano, b.paginas_padrao && `${b.paginas_padrao} págs.`, !b.pt && 'outro idioma'].filter(Boolean).join(' · ')}</div>
                   </div>
                 </button>
               ))}
@@ -129,7 +134,8 @@ function Confirmar({ livro, voltar, onClose, onAdicionado }) {
   async function salvar() {
     setSalvando(true)
     try {
-      const b = await api.garantirLivro({ ...livro, paginas_padrao: livro.paginas_padrao || n })
+      const { google_id, isbn, titulo, autores, capa_url } = livro
+      const b = await api.garantirLivro({ google_id, isbn, titulo, autores, capa_url, paginas_padrao: livro.paginas_padrao || n })
       const l = await api.criarLeitura({
         livro_id: b.id, paginas_total: n, formato, status,
         pagina_atual: status === 'lendo' ? pa : 0,
