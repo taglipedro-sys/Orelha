@@ -27,7 +27,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
 
   const doLivro = sessoes.filter((s) => s.leitura_id === id && s.fim)
   const total = totalSegundos(doLivro)
-  const media = mediaDoLivro(doLivro)
+  const media = mediaDoLivro(doLivro, sessoes)
   const faltam = l.paginas_total - l.pagina_atual
   const estimativaFalta = media && faltam > 0 ? media.seg * faltam : null
   const pph = media ? Math.round(3600 / media.seg) : null
@@ -88,7 +88,8 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
           <div><div className="n">{pph || '—'}</div><div className="l">págs. por hora</div></div>
           <div><div className="n">{l.status === 'lido' ? '✓' : estimativaFalta ? `~${formatarDuracao(estimativaFalta, true)}` : '—'}</div><div className="l">{l.status === 'lido' ? 'concluído' : 'para terminar'}</div></div>
         </div>
-        {!media && l.status !== 'lido' && <p className="footnote">A velocidade e o tempo para terminar aparecem depois da primeira leitura cronometrada deste livro.</p>}
+        {media?.origem === 'geral' && l.status !== 'lido' && <p className="footnote">Este livro ainda não tem leitura cronometrada, então usamos a média dos seus outros livros. Depois da primeira leitura com cronômetro, os números passam a ser só deste livro.</p>}
+        {!media && l.status !== 'lido' && <p className="footnote">A velocidade e o tempo para terminar aparecem depois da primeira leitura cronometrada.</p>}
       </div>
 
       <div className="section">

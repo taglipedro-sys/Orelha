@@ -21,6 +21,7 @@ export function AppProvider({ children }) {
   const [sessoes, setSessoes] = useState([])
   const [carregado, setCarregado] = useState(false)
   const [erroCarga, setErroCarga] = useState(null)
+  const [social, setSocial] = useState({ amigos: [], recebidos: [], enviados: [], cartas: [], nomes: {} })
   const [toastMsg, setToastMsg] = useState(null)
   const [, setTick] = useState(0)
   const aindaLendo = useCallback((s) => { confirmarAindaLendo(s); setTick((t) => t + 1) }, [])
@@ -44,6 +45,20 @@ export function AppProvider({ children }) {
     }
   }, [toast])
 
+  const recarregarSocial = useCallback(async () => {
+    try { setSocial(await api.social()) } catch { /* tenta de novo depois */ }
+  }, [])
+
+  // amigos e cartas: carrega ao entrar, a cada minuto e quando o app volta para a frente
+  useEffect(() => {
+    if (!usuario) return
+    recarregarSocial()
+    const t = setInterval(recarregarSocial, 60000)
+    const aoVoltar = () => document.visibilityState === 'visible' && recarregarSocial()
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', aoVoltar) }
+  }, [usuario?.id, recarregarSocial]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     api.usuario().then(setUsuario)
     return api.aoMudarLogin((u) => setUsuario(u))
@@ -64,6 +79,9 @@ export function AppProvider({ children }) {
     () => sessoes.find((s) => s.fim && s.tipo === 'cronometrada' && s.pagina_final == null) || null,
     [sessoes],
   )
+  const meuId = usuario?.id
+  const cartasNaoLidas = social.cartas.filter((c) => c.para === meuId && !c.lida_em).length
+  const avisosAmigos = cartasNaoLidas + social.recebidos.length
   const leituraPorId = useCallback((id) => leituras.find((l) => l.id === id), [leituras])
 
   // ---------- Ações de sessão ----------
@@ -119,7 +137,8 @@ export function AppProvider({ children }) {
   const prazoCheck = ativa && !ativa.pausado_em ? ultimaConfirmacao(ativa) + CHECK_INTERVALO_SEG * 1000 : null
 
   const valor = {
-    api, usuario, perfil, leituras, sessoes, carregado, erroCarga, ativa, pendente, prazoCheck,
+    api, usuario, perfil, leituras, sessoes, carregado, erroCarga,
+    social, recarregarSocial, cartasNaoLidas, avisosAmigos, meuId, ativa, pendente, prazoCheck,
     recarregar, toast, leituraPorId,
     iniciarSessao, pausar, retomar, encerrar, informarPagina, aindaLendo,
   }

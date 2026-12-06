@@ -257,3 +257,40 @@ video.scan { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 3
 .scan-box { position: relative; border-radius: 14px; overflow: hidden; }
 .scan-box video.scan { aspect-ratio: 4/3; }
 .scan-mira { position: absolute; left: 12%; right: 12%; top: 32%; bottom: 32%; border: 2.5px solid rgba(255,255,255,.9); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; }
+
+/* ---------- Amigos ---------- */
+.avatar { border-radius: 50%; color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; letter-spacing: .5px; }
+.tab { position: relative; }
+.tab .badge { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.codigo { font-size: 38px; font-weight: 700; letter-spacing: 6px; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.envelope { position: relative; width: 44px; height: 32px; flex: none; }
+.envelope svg { width: 44px; height: 32px; fill: #f6ead6; stroke: #c9b08a; stroke-width: 1.4; stroke-linejoin: round; }
+.envelope.enviada svg { fill: var(--fill); stroke: var(--label-3); }
+.envelope .selo { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+:root[data-escuro] .envelope svg { fill: #3a342b; stroke: #6b5e4a; }
+
+/* ---------- Cartas ---------- */
+.carta-tela { position: absolute; inset: 0; z-index: 45; background: var(--bg); display: flex; flex-direction: column; overflow-y: auto; animation: up .35s cubic-bezier(.2,.8,.2,1); padding-bottom: calc(var(--safe-bottom) + 24px); }
+.carta-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-top) + 6px) 12px 6px; background: var(--bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: .5px solid var(--sep); }
+.carta-quem { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+.papel-wrap { padding: 20px 16px 0; }
+.papel { --papel: #fbf5e9; --tinta: #2b2520; --linha: rgba(120, 90, 50, .14);
+  background: var(--papel); color: var(--tinta); border-radius: 6px; padding: 28px 24px 32px; min-height: 60vh; position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 32px rgba(80, 50, 20, .12);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--linha) 29px, var(--linha) 30px);
+  background-position: 0 62px; }
+:root[data-escuro] .papel { --papel: #2a2622; --tinta: #efe6d8; --linha: rgba(255, 240, 210, .07); box-shadow: none; }
+.papel-data { text-align: right; font-family: 'Iowan Old Style', 'New York', Georgia, serif; font-style: italic; font-size: 15px; opacity: .7; margin-bottom: 18px; }
+.papel-texto { font-family: 'Iowan Old Style', 'New York', 'Palatino', Georgia, serif; font-size: 18px; line-height: 30px; white-space: pre-wrap; word-wrap: break-word; }
+textarea.papel-texto { width: 100%; min-height: 55vh; border: 0; outline: none; background: transparent; color: inherit; resize: none; padding: 0; }
+.papel.saindo { animation: sair .7s cubic-bezier(.2,.8,.2,1); }
+@keyframes sair { from { transform: translateY(60px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.papel.selando { animation: selar .9s cubic-bezier(.5,0,.5,1) forwards; }
+@keyframes selar { 0% { transform: none; } 40% { transform: scaleY(.35) translateY(30%); border-radius: 10px; } 100% { transform: scale(.2) translateY(-200%); opacity: 0; } }
+.envelope-grande { margin: 60px auto 0; display: flex; flex-direction: column; align-items: center; gap: 18px; position: relative; animation: fade .4s; }
+.envelope-grande svg { width: 280px; height: 190px; }
+.env-corpo { fill: #f6ead6; stroke: #c9b08a; stroke-width: 2; }
+.env-aba { fill: #efdfc4; stroke: #c9b08a; stroke-width: 2; stroke-linejoin: round; }
+:root[data-escuro] .env-corpo { fill: #3a342b; stroke: #6b5e4a; }
+:root[data-escuro] .env-aba { fill: #443c31; stroke: #6b5e4a; }
+.selo-grande { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; font-family: Georgia, serif; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4px rgba(255,255,255,.22), 0 3px 8px rgba(0,0,0,.25); }

@@ -42,7 +42,7 @@ export function criarApiDemo() {
       await espera()
       if (senha.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.')
       const uid = id()
-      db = { conta: { id: uid, email, senha }, usuario: { id: uid, email }, perfil: { id: uid, nome, meta_anual_livros: null, meta_diaria_min: null }, livros: [], leituras: [], sessoes: [], anotacoes: [] }
+      db = { conta: { id: uid, email, senha }, usuario: { id: uid, email }, perfil: { id: uid, nome, codigo: 'PEDRO7', meta_anual_livros: null, meta_diaria_min: null }, livros: [], leituras: [], sessoes: [], anotacoes: [] }
       salvar()
       avisar()
       return { precisaConfirmar: false }
@@ -124,6 +124,46 @@ export function criarApiDemo() {
       db.anotacoes = db.anotacoes.filter((x) => x.id !== a.id)
       salvar()
     },
+    // ---------- Amigos (simulados: use o código MARINA) ----------
+    get meuId() { return db.usuario?.id },
+    async social() {
+      const so = db.social || { amigos: [], recebidos: [], enviados: [], cartas: [] }
+      const nomes = Object.fromEntries(so.amigos.map((a) => [a.id, a.nome]))
+      return { ...so, cartas: [...so.cartas].sort((a, b) => b.created_at.localeCompare(a.created_at)), nomes }
+    },
+    async pedirAmizade(codigo) {
+      await espera()
+      if (codigo.trim().toUpperCase() !== 'MARINA') throw new Error('Nenhuma pessoa com esse código.')
+      db.social = db.social || { amigos: [], recebidos: [], enviados: [], cartas: [] }
+      if (db.social.amigos.length) return { nome: 'Marina', resultado: 'ja_amigos' }
+      db.social.amigos.push({ id: 'marina', nome: 'Marina', amizadeId: 'am1', desde: agora() })
+      db.social.cartas.push({ id: id(), de: 'marina', para: db.usuario.id, texto: `Querido ${db.perfil.nome.split(' ')[0]},\n\nQue bom ter você por aqui! Terminei O Pequeno Príncipe ontem e fiquei pensando em você.\n\nMe conta o que está lendo?\n\nCom carinho,\nMarina`, created_at: agora(), lida_em: null })
+      salvar()
+      return { nome: 'Marina', resultado: 'aceita' }
+    },
+    async aceitarAmizade() {},
+    async removerAmizade() {
+      db.social.amigos = []
+      salvar()
+    },
+    async perfilAmigo() {
+      return {
+        nome: 'Marina', livros_ano: 7, segundos_ano: 52 * 3600, livros_total: 31,
+        lendo: [{ titulo: 'Torto Arado', autores: 'Itamar Vieira Junior', capa_url: null, pagina_atual: 112, paginas_total: 264 }],
+        lidos: [{ titulo: 'O Pequeno Príncipe', autores: 'Antoine de Saint-Exupéry', capa_url: null, nota: 5, concluido_em: agora() }],
+        quero_ler: [{ titulo: 'Cem Anos de Solidão', autores: 'Gabriel García Márquez', capa_url: null }],
+      }
+    },
+    async enviarCarta(para, texto) {
+      db.social.cartas.push({ id: id(), de: db.usuario.id, para, texto, created_at: agora(), lida_em: null })
+      salvar()
+    },
+    async marcarCartaLida(cid) {
+      const c = db.social.cartas.find((x) => x.id === cid)
+      if (c) c.lida_em = agora()
+      salvar()
+    },
+
     async excluirConta() {
       localStorage.removeItem(CHAVE)
       db = { usuario: null, perfil: null, livros: [], leituras: [], sessoes: [], anotacoes: [] }

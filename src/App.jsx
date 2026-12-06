@@ -11,11 +11,14 @@ import Stats from './screens/Stats.jsx'
 import Profile, { NovaSenha } from './screens/Profile.jsx'
 import Reader, { MiniPlayer } from './screens/Reader.jsx'
 import AddBook from './screens/AddBook.jsx'
+import Friends, { AdicionarAmigo, PerfilAmigo } from './screens/Friends.jsx'
+import { EscreverCarta, LerCarta } from './screens/Letters.jsx'
 import { Concluir, EditarSessao, Finalizar, Lancar, NovaNota, PaginaPendente } from './screens/Sheets.jsx'
 
 const ABAS = [
   { id: 'inicio', label: 'Início', icon: Icon.home },
   { id: 'estante', label: 'Estante', icon: Icon.books },
+  { id: 'amigos', label: 'Amigos', icon: Icon.people },
   { id: 'stats', label: 'Estatísticas', icon: Icon.chart },
   { id: 'perfil', label: 'Perfil', icon: Icon.person },
 ]
@@ -29,6 +32,18 @@ export default function App() {
   const [sheet, setSheet] = useState(null)
   const [conflito, setConflito] = useState(null)
   const [recuperacao, setRecuperacao] = useState(veioDeRecuperacao)
+  const [amigo, setAmigo] = useState(null)
+  const [carta, setCarta] = useState(null) // { ler } | { escrever }
+  const [convite, setConvite] = useState(() => {
+    const c = new URLSearchParams(window.location.search).get('amigo')
+    if (c) {
+      sessionStorage.setItem('orelha-convite', c)
+      const u = new URL(window.location.href)
+      u.searchParams.delete('amigo')
+      window.history.replaceState(null, '', u)
+    }
+    return sessionStorage.getItem('orelha-convite')
+  })
   const agora = useAgora(1000, !!prazoCheck)
   const encerrandoRef = useRef(false)
 
@@ -50,6 +65,7 @@ export default function App() {
   if (!usuario) return <Auth />
 
   const abrirLivro = (id) => setLivroId(id)
+  const escrever = (para) => setCarta({ escrever: true, para })
   const fechar = () => setSheet(null)
 
   async function ler(leitura) {
@@ -97,6 +113,10 @@ export default function App() {
         editarSessao={(s) => setSheet({ tipo: 'sessao', sessao: s })}
         concluir={(l) => setSheet({ tipo: 'concluir', leitura: l })} />
     )
+  } else if (aba === 'amigos' && amigo) {
+    tela = <PerfilAmigo key={amigo.id} amigo={amigo} voltar={() => setAmigo(null)} escrever={escrever} />
+  } else if (aba === 'amigos') {
+    tela = <Friends abrirAmigo={setAmigo} abrirCarta={(c) => setCarta({ ler: c })} adicionar={() => setSheet({ tipo: 'amigo' })} escrever={escrever} />
   } else if (aba === 'inicio') tela = <Home {...props} />
   else if (aba === 'estante') tela = <Shelf {...props} />
   else if (aba === 'stats') tela = <Stats />
@@ -110,8 +130,9 @@ export default function App() {
 
       <nav className="tabbar">
         {ABAS.map((a) => (
-          <button key={a.id} className={`tab ${aba === a.id ? 'active' : ''}`} onClick={() => { setAba(a.id); setLivroId(null) }}>
+          <button key={a.id} className={`tab ${aba === a.id ? 'active' : ''}`} onClick={() => { setAba(a.id); setLivroId(null); setAmigo(null) }}>
             <a.icon />{a.label}
+            {a.id === 'amigos' && app.avisosAmigos > 0 && <span className="badge">{app.avisosAmigos}</span>}
           </button>
         ))}
       </nav>
@@ -120,6 +141,12 @@ export default function App() {
         <Reader minimizar={() => setLeitor(false)} finalizar={(s) => finalizar(s)} novaNota={(l) => setSheet({ tipo: 'nota', leitura: l })} />
       )}
 
+      {carta?.ler && <LerCarta carta={carta.ler} onClose={() => setCarta(null)} responder={(p) => setCarta({ escrever: true, para: p })} />}
+      {carta?.escrever && <EscreverCarta para={carta.para} onClose={() => setCarta(null)} />}
+      {sheet?.tipo === 'amigo' && <AdicionarAmigo codigoInicial={sheet.codigo || ''} onClose={fechar} />}
+      {convite && carregado && !sheet && (
+        <AdicionarAmigo codigoInicial={convite} onClose={() => { sessionStorage.removeItem('orelha-convite'); setConvite(null) }} />
+      )}
       {sheet?.tipo === 'adicionar' && <AddBook onClose={fechar} onAdicionado={(l) => { fechar(); setLivroId(l.id) }} />}
       {sheet?.tipo === 'finalizar' && <Finalizar sessao={sheet.sessao} onClose={fechar} depois={sheet.depois} />}
       {sheet?.tipo === 'lancar' && <Lancar leitura={leituraPorId(sheet.leitura.id) || sheet.leitura} onClose={fechar} />}

@@ -34,10 +34,13 @@ export function segundosPorPagina(sessoes) {
   return pags > 0 ? seg / pags : null
 }
 
-// Média individual do livro (só sessões cronometradas deste livro). Sem histórico, não há estimativa.
-export function mediaDoLivro(sessoesDoLivro) {
+// Média individual do livro (só sessões cronometradas deste livro).
+// Só quando o livro ainda não tem nenhum dado, usa a média dos outros livros como reserva.
+export function mediaDoLivro(sessoesDoLivro, todasSessoes = []) {
   const seg = segundosPorPagina(sessoesDoLivro)
-  return seg ? { seg } : null
+  if (seg) return { seg, origem: 'livro' }
+  const geral = segundosPorPagina(todasSessoes)
+  return geral ? { seg: geral, origem: 'geral' } : null
 }
 
 export function totalSegundos(sessoes) {

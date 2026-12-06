@@ -27,6 +27,7 @@ function criarApiSupabase() {
 
   const api = {
     demo: false,
+    get meuId() { return uid },
 
     async usuario() {
       const { data } = await sb.auth.getSession()
@@ -145,6 +146,60 @@ function criarApiSupabase() {
     async apagarAnotacao(a) {
       if (a.foto_path) await sb.storage.from('anotacoes').remove([a.foto_path])
       const { error } = await sb.from('anotacoes').delete().eq('id', a.id)
+      erro(error)
+    },
+
+    // ---------- Amigos ----------
+    async social() {
+      const [a, c] = await Promise.all([
+        sb.from('amizades').select('*'),
+        sb.from('cartas').select('*').order('created_at', { ascending: false }).limit(300),
+      ])
+      erro(a.error)
+      erro(c.error)
+      const ids = [...new Set(a.data.map((x) => (x.solicitante === uid ? x.destinatario : x.solicitante)))]
+      let nomes = {}
+      if (ids.length) {
+        const { data, error } = await sb.from('profiles').select('id, nome').in('id', ids)
+        erro(error)
+        nomes = Object.fromEntries(data.map((p) => [p.id, p.nome]))
+      }
+      const pessoa = (x) => {
+        const id = x.solicitante === uid ? x.destinatario : x.solicitante
+        return { id, nome: nomes[id] || 'Leitor', amizadeId: x.id, desde: x.created_at }
+      }
+      return {
+        amigos: a.data.filter((x) => x.status === 'aceita').map(pessoa).sort((p, q) => p.nome.localeCompare(q.nome)),
+        recebidos: a.data.filter((x) => x.status === 'pendente' && x.destinatario === uid).map(pessoa),
+        enviados: a.data.filter((x) => x.status === 'pendente' && x.solicitante === uid).map(pessoa),
+        cartas: c.data,
+        nomes,
+      }
+    },
+    async pedirAmizade(codigo) {
+      const { data, error } = await sb.rpc('pedir_amizade', { p_codigo: codigo })
+      erro(error)
+      return data
+    },
+    async aceitarAmizade(id) {
+      const { error } = await sb.from('amizades').update({ status: 'aceita' }).eq('id', id)
+      erro(error)
+    },
+    async removerAmizade(id) {
+      const { error } = await sb.from('amizades').delete().eq('id', id)
+      erro(error)
+    },
+    async perfilAmigo(id) {
+      const { data, error } = await sb.rpc('perfil_amigo', { p_id: id })
+      erro(error)
+      return data
+    },
+    async enviarCarta(para, texto) {
+      const { error } = await sb.from('cartas').insert({ para, texto })
+      erro(error)
+    },
+    async marcarCartaLida(id) {
+      const { error } = await sb.from('cartas').update({ lida_em: new Date().toISOString() }).eq('id', id)
       erro(error)
     },
 
