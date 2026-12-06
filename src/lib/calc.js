@@ -1,0 +1,140 @@
+// Regras de negócio puras (sem acesso a banco)
+
+export const CHECK_INTERVALO_SEG = 60 * 60 // pergunta "ainda está lendo?" a cada 1h
+export const CHECK_RESPOSTA_SEG = 60 // 1 minuto pra responder
+
+const t = (d) => (d ? new Date(d).getTime() : null)
+
+// Tempo de leitura (segundos) de uma sessão, ativa ou encerrada
+export function tempoSessao(s, agora = Date.now()) {
+  if (s.fim && s.duracao_seg != null) return s.duracao_seg
+  const fimRef = t(s.fim) ?? t(s.pausado_em) ?? agora
+  const seg = Math.floor((fimRef - t(s.inicio)) / 1000) - (s.pausa_total_seg || 0)
+  return Math.max(0, seg)
+}
+
+export function paginasSessao(s) {
+  if (s.pagina_final == null || s.pagina_inicial == null) return 0
+  return Math.max(0, s.pagina_final - s.pagina_inicial)
+}
+
+// Média de segundos por página — só sessões cronometradas (estimativas não contaminam)
+export function segundosPorPagina(sessoes) {
+  let seg = 0
+  let pags = 0
+  for (const s of sessoes) {
+    if (s.tipo !== 'cronometrada' || !s.fim) continue
+    const p = paginasSessao(s)
+    const d = tempoSessao(s)
+    if (p > 0 && d > 0) {
+      seg += d
+      pags += p
+    }
+  }
+  return pags > 0 ? seg / pags : null
+}
+
+// Média do livro; se não houver, média geral da pessoa
+export function mediaParaEstimativa(sessoesDoLivro, todasSessoes) {
+  const doLivro = segundosPorPagina(sessoesDoLivro)
+  if (doLivro) return { seg: doLivro, origem: 'livro' }
+  const geral = segundosPorPagina(todasSessoes)
+  if (geral) return { seg: geral, origem: 'geral' }
+  return null
+}
+
+export function totalSegundos(sessoes) {
+  return sessoes.filter((s) => s.fim).reduce((a, s) => a + tempoSessao(s), 0)
+}
+
+export function progresso(leitura) {
+  if (!leitura?.paginas_total) return 0
+  return Math.min(1, leitura.pagina_atual / leitura.paginas_total)
+}
+
+export function formatarDuracao(seg, curto = false) {
+  seg = Math.max(0, Math.round(seg))
+  const h = Math.floor(seg / 3600)
+  const m = Math.floor((seg % 3600) / 60)
+  if (curto) {
+    if (h > 0) return `${h}h${m > 0 ? String(m).padStart(2, '0') : ''}`
+    return `${m} min`
+  }
+  if (h > 0) return `${h} h ${m} min`
+  if (m > 0) return `${m} min`
+  return `${seg} s`
+}
+
+export function formatarCronometro(seg) {
+  const h = Math.floor(seg / 3600)
+  const m = Math.floor((seg % 3600) / 60)
+  const s = seg % 60
+  const mm = String(m).padStart(2, '0')
+  const ss = String(s).padStart(2, '0')
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
+}
+
+export function inicioDoDia(d = new Date()) {
+  const x = new Date(d)
+  x.setHours(0, 0, 0, 0)
+  return x
+}
+
+export function chaveDia(d) {
+  const x = new Date(d)
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+}
+
+// Soma segundos por dia (data de início da sessão)
+export function segundosPorDia(sessoes) {
+  const mapa = {}
+  for (const s of sessoes) {
+    if (!s.fim) continue
+    const k = chaveDia(s.inicio)
+    mapa[k] = (mapa[k] || 0) + tempoSessao(s)
+  }
+  return mapa
+}
+
+export function minutosHoje(sessoes, ativa) {
+  const hoje = chaveDia(new Date())
+  let seg = segundosPorDia(sessoes)[hoje] || 0
+  if (ativa && chaveDia(ativa.inicio) === hoje) seg += tempoSessao(ativa)
+  return Math.floor(seg / 60)
+}
+
+// Dias seguidos com leitura (hoje ou ontem contam como "em dia")
+export function sequenciaDias(sessoes) {
+  const dias = new Set(Object.keys(segundosPorDia(sessoes)))
+  let d = new Date()
+  if (!dias.has(chaveDia(d))) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (dias.has(chaveDia(d))) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+export function estatisticas(sessoes, leituras, ano = new Date().getFullYear(), mes = new Date().getMonth()) {
+  const doAno = sessoes.filter((s) => s.fim && new Date(s.inicio).getFullYear() === ano)
+  const doMes = doAno.filter((s) => new Date(s.inicio).getMonth() === mes)
+  const livrosAno = leituras.filter((l) => l.status === 'lido' && l.concluido_em && new Date(l.concluido_em).getFullYear() === ano)
+  const livrosMes = livrosAno.filter((l) => new Date(l.concluido_em).getMonth() === mes)
+  return {
+    livrosAno: livrosAno.length,
+    livrosMes: livrosMes.length,
+    segAno: totalSegundos(doAno),
+    segMes: totalSegundos(doMes),
+    paginasMes: doMes.reduce((a, s) => a + paginasSessao(s), 0),
+    paginasAno: doAno.reduce((a, s) => a + paginasSessao(s), 0),
+  }
+}
+
+export function saudacao(d = new Date()) {
+  const h = d.getHours()
+  if (h < 5) return 'Boa noite'
+  if (h < 12) return 'Bom dia'
+  if (h < 18) return 'Boa tarde'
+  return 'Boa noite'
+}
