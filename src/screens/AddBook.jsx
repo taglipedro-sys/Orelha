@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Cover, Icon, Segmented, Sheet } from '../ui.jsx'
 import { buscarLivros } from '../lib/books.js'
+import Scanner from './Scanner.jsx'
 
 // Folha para adicionar um livro: busca → confirmar edição (páginas, formato, status)
 export default function AddBook({ onClose, onAdicionado }) {
@@ -185,38 +186,3 @@ function Confirmar({ livro, voltar, onClose, onAdicionado }) {
   )
 }
 
-function Scanner({ onClose, onIsbn }) {
-  const video = useRef(null)
-  const [erro, setErro] = useState(null)
-  useEffect(() => {
-    let controles
-    let parado = false
-    ;(async () => {
-      try {
-        const { BrowserMultiFormatReader } = await import('@zxing/browser')
-        const leitor = new BrowserMultiFormatReader()
-        controles = await leitor.decodeFromConstraints({ video: { facingMode: 'environment' } }, video.current, (res) => {
-          if (res && !parado) {
-            const t = res.getText().replace(/\D/g, '')
-            if (t.length === 13 || t.length === 10) {
-              parado = true
-              controles?.stop()
-              onIsbn(t)
-            }
-          }
-        })
-      } catch {
-        setErro('Não foi possível abrir a câmera. Permita o acesso à câmera ou digite o ISBN.')
-      }
-    })()
-    return () => { parado = true; controles?.stop() }
-  }, [onIsbn])
-  return (
-    <Sheet title="Código de barras" onClose={onClose} left={<button className="nav-btn" onClick={onClose}><Icon.back style={{ width: 20, height: 20 }} />Voltar</button>}>
-      <div className="pad">
-        {erro ? <div className="msg err">{erro}</div> : <video ref={video} className="scan" playsInline muted />}
-        <p className="hint mt12">Aponte a câmera para o código de barras na contracapa do livro.</p>
-      </div>
-    </Sheet>
-  )
-}

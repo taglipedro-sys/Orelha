@@ -15,23 +15,18 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  color-scheme: light dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #ff8a5c;
-    --accent-soft: rgba(255, 138, 92, 0.16);
-    --bg: #000000;
-    --card: #1c1c1e;
-    --card-2: #2c2c2e;
-    --label: #ffffff;
-    --label-2: rgba(235, 235, 245, 0.6);
-    --label-3: rgba(235, 235, 245, 0.3);
-    --sep: rgba(84, 84, 88, 0.55);
-    --fill: rgba(120, 120, 128, 0.24);
-    --bar: rgba(22, 22, 23, 0.82);
-    --shadow: none;
-  }
+:root[data-escuro] {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card-2: #2c2c2e;
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.6);
+  --label-3: rgba(235, 235, 245, 0.3);
+  --sep: rgba(84, 84, 88, 0.55);
+  --fill: rgba(120, 120, 128, 0.24);
+  --bar: rgba(22, 22, 23, 0.82);
+  --shadow: none;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -142,7 +137,7 @@ img { display: block; }
 .segmented { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin: 4px 16px 0; }
 .segmented button { flex: 1; font-size: 13px; font-weight: 500; padding: 6px 4px; border-radius: 7px; transition: background .2s; white-space: nowrap; }
 .segmented button.on { background: var(--card); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); font-weight: 600; }
-@media (prefers-color-scheme: dark) { .segmented button.on { background: #636366; } }
+:root[data-escuro] .segmented button.on { background: #636366; }
 
 /* ---------- Livro ---------- */
 .book-head { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 24px 0; }
@@ -207,13 +202,13 @@ textarea.field { min-height: 110px; resize: vertical; font-family: 'New York', '
 
 /* ---------- Login ---------- */
 .auth { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--safe-top) + 32px) 24px calc(var(--safe-bottom) + 32px); max-width: 420px; margin: 0 auto; }
-.logo { width: 88px; height: 88px; border-radius: 22px; margin: 0 auto 18px; box-shadow: 0 8px 24px rgba(200, 88, 47, .3); }
+.logo { width: 88px; height: 88px; border-radius: 22px; margin: 0 auto 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
 .auth h1 { text-align: center; font-size: 34px; margin: 0 0 6px; }
 .auth p.lead { text-align: center; color: var(--label-2); margin: 0 0 32px; }
 .msg { font-size: 14px; padding: 10px 14px; border-radius: 10px; margin: 12px 0 0; }
 .msg.err { background: rgba(255, 59, 48, .1); color: var(--danger); }
 .msg.ok { background: rgba(52, 199, 89, .12); color: #248a3d; }
-@media (prefers-color-scheme: dark) { .msg.ok { color: #30d158; } }
+:root[data-escuro] .msg.ok { color: #30d158; }
 
 /* ---------- Estatísticas ---------- */
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -250,4 +245,15 @@ video.scan { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 3
 .center { text-align: center; }
 .muted { color: var(--label-2); }
 
-@media (prefers-color-scheme: dark) { .toast { background: rgba(235,235,245,.92); color: #000; } .alert { background: #2c2c2e; } }
+:root[data-escuro] .toast { background: rgba(235,235,245,.92); color: #000; }
+:root[data-escuro] .alert { background: #2c2c2e; }
+
+/* ---------- Seletor de cor ---------- */
+.cores { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 16px 16px 0; justify-items: center; }
+.cores button { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s; }
+.cores button:active { transform: scale(.9); }
+.cores button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.cores button svg { width: 18px; height: 18px; }
+.scan-box { position: relative; border-radius: 14px; overflow: hidden; }
+.scan-box video.scan { aspect-ratio: 4/3; }
+.scan-mira { position: absolute; left: 12%; right: 12%; top: 32%; bottom: 32%; border: 2.5px solid rgba(255,255,255,.9); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; }

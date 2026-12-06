@@ -14,6 +14,14 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // evita piscar no tema errado antes do app carregar
+      try {
+        var a = JSON.parse(localStorage.getItem('orelha-aparencia') || '{}')
+        var e = a.modo === 'escuro' || ((!a.modo || a.modo === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (e) document.documentElement.setAttribute('data-escuro', '')
+      } catch (x) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

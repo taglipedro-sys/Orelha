@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
+import { aplicarAparencia } from './lib/tema.js'
+
+aplicarAparencia()
 import App from './App.jsx'
 import { AppProvider } from './store.jsx'
 

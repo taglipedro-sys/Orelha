@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../store.jsx'
-import { Alert, Screen, Sheet } from '../ui.jsx'
+import { Alert, Icon, Screen, Segmented, Sheet } from '../ui.jsx'
+import { CORES, lerAparencia, salvarAparencia } from '../lib/tema.js'
 
 export default function Profile() {
   const { perfil, usuario, api, recarregar, toast } = useApp()
@@ -9,6 +10,13 @@ export default function Profile() {
   const [excluir, setExcluir] = useState(false)
   const [instalar, setInstalar] = useState(false)
   const [senha, setSenha] = useState(false)
+  const [aparencia, setAparencia] = useState(lerAparencia)
+  const mudar = (patch) => {
+    const nova = { ...aparencia, ...patch }
+    setAparencia(nova)
+    salvarAparencia(nova)
+  }
+  const escuro = document.documentElement.hasAttribute('data-escuro')
 
   return (
     <Screen title="Perfil">
@@ -35,6 +43,23 @@ export default function Profile() {
       </div>
 
       <div className="section">
+        <p className="footnote" style={{ margin: '0 4px 6px' }}>APARÊNCIA</p>
+        <div className="group" style={{ padding: '12px 0 14px' }}>
+          <Segmented options={[{ value: 'auto', label: 'Automático' }, { value: 'claro', label: 'Claro' }, { value: 'escuro', label: 'Escuro' }]}
+            value={aparencia.modo} onChange={(modo) => mudar({ modo })} />
+          <div className="cores" role="radiogroup" aria-label="Cor do app">
+            {CORES.map((c) => (
+              <button key={c.id} role="radio" aria-checked={aparencia.cor === c.id} aria-label={c.nome} title={c.nome}
+                style={{ background: escuro ? c.escuro : c.claro }} onClick={() => mudar({ cor: c.id })}>
+                {aparencia.cor === c.id && <Icon.check />}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="footnote">Automático segue o modo do seu celular.</p>
+      </div>
+
+      <div className="section">
         <div className="group">
           <button className="row accent" onClick={() => setInstalar(true)}>Instalar na tela de início</button>
           <button className="row accent" onClick={() => setSenha(true)}>Alterar senha</button>
@@ -44,7 +69,7 @@ export default function Profile() {
       <div className="section">
         <div className="group"><button className="row danger" onClick={() => setExcluir(true)}>Excluir minha conta</button></div>
       </div>
-      <p className="footnote center mt24">Orelha · versão 1.0</p>
+      <p className="footnote center mt24">Orelha · versão 1.1</p>
 
       {editar && (
         <EditarCampo {...editar} onClose={() => setEditar(null)} onSalvar={async (v) => {
