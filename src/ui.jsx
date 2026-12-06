@@ -20,6 +20,7 @@ export const Icon = {
   more: (p) => (<svg viewBox="0 0 24 24" {...p}><circle fill="currentColor" cx="5" cy="12" r="1.8" /><circle fill="currentColor" cx="12" cy="12" r="1.8" /><circle fill="currentColor" cx="19" cy="12" r="1.8" /></svg>),
   quote: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 7h16M4 12h16M4 17h10" /></svg>),
   camera: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13.5" r="3.5" /></svg>),
+  image: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="m21 16-5-5-9 9" /></svg>),
   clock: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>),
   trash: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" /></svg>),
   flame: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M12 21c4 0 7-2.7 7-6.6 0-3.8-2.6-6-4-8.4-.6 2-1.6 3-3 3.6C12.7 6.4 11.5 4 9 3c.3 3-3.9 5.6-3.9 11.1C5.1 18.1 8 21 12 21Z" /></svg>),

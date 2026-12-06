@@ -16,7 +16,10 @@ export function criarApiDemo() {
   const avisar = () => ouvintes.forEach((cb) => cb(db.usuario))
   const id = () => crypto.randomUUID()
   const agora = () => new Date().toISOString()
-  const comLivro = (l) => ({ ...l, livro: db.livros.find((b) => b.id === l.livro_id) })
+  const comLivro = (l) => {
+    const livro = db.livros.find((b) => b.id === l.livro_id)
+    return { ...l, livro: { ...livro, capa_original: livro?.capa_url, capa_url: l.capa_url || livro?.capa_url } }
+  }
   const espera = () => new Promise((r) => setTimeout(r, 30))
 
   return {

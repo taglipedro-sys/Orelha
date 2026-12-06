@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Alert, Cover, Icon, ProgressBar, Screen, Sheet, dataCurta } from '../ui.jsx'
+import { BotoesCapa } from './EscolherCapa.jsx'
 import { formatarDuracao, mediaParaEstimativa, paginasSessao, progresso, tempoSessao, totalSegundos } from '../lib/calc.js'
 
 const ROTULO = { lendo: 'Lendo', quero_ler: 'Quero ler', lido: 'Lido', pausado: 'Pausado' }
@@ -12,6 +13,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
   const [menu, setMenu] = useState(false)
   const [confirmar, setConfirmar] = useState(null)
   const [editarPaginas, setEditarPaginas] = useState(false)
+  const [editarCapa, setEditarCapa] = useState(false)
   const [verTodas, setVerTodas] = useState(false)
 
   const carregarNotas = useCallback(() => api.anotacoes(id).then(setNotas).catch(() => setNotas([])), [api, id])
@@ -52,7 +54,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
       right={<button className="nav-btn right" aria-label="Mais opções" onClick={() => setMenu(true)}><Icon.more style={{ width: 24, height: 24 }} /></button>}
       compactAlways>
       <div className="book-head">
-        <Cover livro={l.livro} w={130} />
+        <button aria-label="Alterar capa" onClick={() => setEditarCapa(true)}><Cover livro={l.livro} w={130} /></button>
         <h1>{l.livro.titulo}</h1>
         <div className="author">{l.livro.autores}</div>
         <div className="chips">
@@ -143,6 +145,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
               {l.status !== 'lido' && <button className="row accent" onClick={() => { setMenu(false); concluir(l) }}>Marcar como lido</button>}
               {l.status === 'lendo' && <button className="row accent" onClick={() => mudarStatus('pausado')}>Pausar este livro</button>}
               {(l.status === 'pausado' || l.status === 'quero_ler') && <button className="row accent" onClick={() => mudarStatus('lendo', { iniciado_em: l.iniciado_em || new Date().toISOString() })}>Mover para "Lendo"</button>}
+              <button className="row accent" onClick={() => { setMenu(false); setEditarCapa(true) }}>Alterar capa</button>
               <button className="row accent" onClick={() => { setMenu(false); setEditarPaginas(true) }}>Corrigir páginas</button>
             </div>
           </div>
@@ -156,6 +159,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
       )}
 
       {editarPaginas && <EditarPaginas leitura={l} onClose={() => setEditarPaginas(false)} />}
+      {editarCapa && <AlterarCapa leitura={l} onClose={() => setEditarCapa(false)} />}
 
       {confirmar?.tipo === 'remover' && (
         <Alert title="Remover da estante?" message="O livro sai da sua estante, mas as horas lidas continuam nas estatísticas."
@@ -198,6 +202,35 @@ function EditarPaginas({ leitura, onClose }) {
           <label className="row"><span className="grow">Total de páginas</span><input className="inline" inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value.replace(/\D/g, ''))} /></label>
           <label className="row"><span className="grow">Página atual</span><input className="inline" inputMode="numeric" value={atual} onChange={(e) => setAtual(e.target.value.replace(/\D/g, ''))} /></label>
         </div>
+      </div>
+    </Sheet>
+  )
+}
+
+function AlterarCapa({ leitura, onClose }) {
+  const { api, recarregar, toast } = useApp()
+  const [capa, setCapa] = useState(undefined) // undefined = sem mudança; null = voltar à original
+  const atual = capa === undefined ? leitura.livro.capa_url : capa ?? leitura.livro.capa_original
+  const mudou = capa !== undefined
+  async function salvar() {
+    try {
+      await api.atualizarLeitura(leitura.id, { capa_url: capa })
+      await recarregar()
+      toast('Capa atualizada')
+      onClose()
+    } catch (e) { toast(e.message) }
+  }
+  return (
+    <Sheet title="Capa" onClose={onClose} right={<button className="nav-btn right" style={{ fontWeight: 600 }} disabled={!mudou} onClick={salvar}>Salvar</button>}>
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0 20px' }}>
+        <Cover key={atual || 'sem'} livro={{ ...leitura.livro, capa_url: atual }} w={140} />
+      </div>
+      <div className="pad">
+        <BotoesCapa temCapa onCapa={setCapa} onErro={toast} />
+        {(leitura.capa_url && capa !== null) && (
+          <button className="btn plain mt12" onClick={() => setCapa(null)}>Voltar à capa original</button>
+        )}
+        <p className="footnote center mt12">A capa que você escolher aparece só para você.</p>
       </div>
     </Sheet>
   )

@@ -16,6 +16,9 @@ function erro(e) {
   throw new Error(msg)
 }
 
+// capa escolhida pela pessoa substitui a do catálogo
+export const comCapa = (l) => ({ ...l, livro: { ...l.livro, capa_original: l.livro?.capa_url, capa_url: l.capa_url || l.livro?.capa_url } })
+
 function criarApiSupabase() {
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -81,7 +84,7 @@ function criarApiSupabase() {
       ])
       erro(l.error)
       erro(s.error)
-      return { leituras: l.data, sessoes: s.data }
+      return { leituras: l.data.map(comCapa), sessoes: s.data }
     },
 
     async garantirLivro(dados) {

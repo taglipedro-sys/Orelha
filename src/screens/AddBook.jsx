@@ -3,6 +3,7 @@ import { useApp } from '../store.jsx'
 import { Cover, Icon, Segmented, Sheet } from '../ui.jsx'
 import { buscarLivros } from '../lib/books.js'
 import Scanner from './Scanner.jsx'
+import { BotoesCapa } from './EscolherCapa.jsx'
 
 // Folha para adicionar um livro: busca → confirmar edição (páginas, formato, status)
 export default function AddBook({ onClose, onAdicionado }) {
@@ -98,33 +99,12 @@ function Manual({ isbn, voltar, onClose, continuar }) {
       <div className="pad">
         <input className="field" placeholder="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} autoFocus />
         <input className="field" placeholder="Autor(a)" value={autores} onChange={(e) => setAutores(e.target.value)} />
-        <label className="btn tinted mt16">
-          <Icon.camera /> {capa ? 'Trocar foto da capa' : 'Foto da capa (opcional)'}
-          <input type="file" accept="image/*" capture="environment" hidden onChange={async (e) => {
-            const f = e.target.files?.[0]
-            if (f) setCapa(await miniatura(f, 360))
-          }} />
-        </label>
+        <p className="footnote mt16" style={{ margin: '16px 4px 8px' }}>CAPA (OPCIONAL)</p>
+        <BotoesCapa temCapa={!!capa} onCapa={setCapa} />
         {capa && <div className="center mt16" style={{ display: 'flex', justifyContent: 'center' }}><Cover livro={{ capa_url: capa, titulo }} w={90} /></div>}
       </div>
     </Sheet>
   )
-}
-
-// Capa manual guardada como imagem pequena (data URL) para não ocupar o storage
-function miniatura(arquivo, largura) {
-  return new Promise((res) => {
-    const img = new Image()
-    img.onload = () => {
-      const c = document.createElement('canvas')
-      const esc = Math.min(1, largura / img.width)
-      c.width = img.width * esc
-      c.height = img.height * esc
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      res(c.toDataURL('image/jpeg', 0.7))
-    }
-    img.src = URL.createObjectURL(arquivo)
-  })
 }
 
 function Confirmar({ livro, voltar, onClose, onAdicionado }) {
