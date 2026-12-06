@@ -131,6 +131,14 @@ export default function App() {
 
       {recuperacao && <NovaSenha titulo="Criar nova senha" onClose={() => setRecuperacao(false)} />}
 
+      {app.erroCarga && !carregado && (
+        <Alert title="Não foi possível carregar" message="Verifique sua internet e tente de novo."
+          actions={[
+            { label: 'Tentar de novo', bold: true, onClick: () => app.recarregar() },
+            { label: 'Sair da conta', onClick: () => app.api.sair() },
+          ]} />
+      )}
+
       {conflito && ativa && (
         <Alert title="Você já está lendo"
           message={`A leitura de “${leituraPorId(ativa.leitura_id)?.livro.titulo}” está em andamento. Finalizar e começar “${conflito.livro.titulo}”?`}

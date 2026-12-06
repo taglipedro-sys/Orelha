@@ -120,3 +120,8 @@ create policy "fotos_enviar" on storage.objects for insert to authenticated
   with check (bucket_id = 'anotacoes' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "fotos_apagar_proprias" on storage.objects for delete to authenticated
   using (bucket_id = 'anotacoes' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- perfis para contas criadas antes desta migração
+insert into public.profiles (id, nome)
+select id, coalesce(raw_user_meta_data->>'nome', split_part(email,'@',1)) from auth.users
+on conflict (id) do nothing;

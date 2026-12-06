@@ -20,6 +20,7 @@ export function AppProvider({ children }) {
   const [leituras, setLeituras] = useState([])
   const [sessoes, setSessoes] = useState([])
   const [carregado, setCarregado] = useState(false)
+  const [erroCarga, setErroCarga] = useState(null)
   const [toastMsg, setToastMsg] = useState(null)
   const [, setTick] = useState(0)
   const aindaLendo = useCallback((s) => { confirmarAindaLendo(s); setTick((t) => t + 1) }, [])
@@ -37,8 +38,9 @@ export function AppProvider({ children }) {
       setLeituras(tudo.leituras)
       setSessoes(tudo.sessoes)
       setCarregado(true)
+      setErroCarga(null)
     } catch (e) {
-      toast(e.message)
+      setErroCarga(e.message || 'Erro ao carregar')
     }
   }, [toast])
 
@@ -117,7 +119,7 @@ export function AppProvider({ children }) {
   const prazoCheck = ativa && !ativa.pausado_em ? ultimaConfirmacao(ativa) + CHECK_INTERVALO_SEG * 1000 : null
 
   const valor = {
-    api, usuario, perfil, leituras, sessoes, carregado, ativa, pendente, prazoCheck,
+    api, usuario, perfil, leituras, sessoes, carregado, erroCarga, ativa, pendente, prazoCheck,
     recarregar, toast, leituraPorId,
     iniciarSessao, pausar, retomar, encerrar, informarPagina, aindaLendo,
   }
