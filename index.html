@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Orelha</title>
+    <meta name="description" content="Seu companheiro de leitura." />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Orelha" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // evita piscar no tema errado antes do app carregar
+      try {
+        var a = JSON.parse(localStorage.getItem('orelha-aparencia') || '{}')
+        var e = a.modo === 'escuro' || ((!a.modo || a.modo === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (e) document.documentElement.setAttribute('data-escuro', '')
+      } catch (x) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-CbwADInP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-h0qOE29m.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
