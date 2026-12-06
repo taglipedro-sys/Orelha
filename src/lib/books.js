@@ -71,21 +71,45 @@ async function openLibrary(q) {
   return (j.docs || []).map(deOpenLibrary)
 }
 
+// BrasilAPI: consulta o ISBN na CBL (agência brasileira do ISBN), Mercado Editorial, Open Library e Google Books
+async function brasilApi(isbn) {
+  const r = await fetch(`https://brasilapi.com.br/api/isbn/v1/${isbn}`)
+  if (r.status === 404) return []
+  if (!r.ok) throw new Error('brasilapi ' + r.status)
+  const b = await r.json()
+  if (!b?.title) return []
+  return [{
+    google_id: `isbn:${b.isbn || isbn}`,
+    isbn: b.isbn || isbn,
+    titulo: b.title + (b.subtitle ? `: ${b.subtitle}` : ''),
+    autores: (b.authors || []).join(', ') || null,
+    capa_url: b.cover_url ? b.cover_url.replace('http://', 'https://') : null,
+    paginas_padrao: b.page_count || null,
+    editora: b.publisher || null,
+    ano: b.year ? String(b.year) : null,
+    pt: true,
+  }]
+}
+
 // Devolve { livros, aviso }
 export async function buscarLivros(q) {
   q = q.trim()
-  if (!q) return { livros: [], aviso: null }
-  const [gPt, gTodos, ol] = await Promise.allSettled([google(q, true), google(q, false), openLibrary(q)])
+  if (!q) return { livros: [], aviso: null, isbn: null }
+  const isbn = pareceIsbn(q) ? limparIsbn(q) : null
+  const [br, gPt, gTodos, ol] = await Promise.allSettled([
+    isbn ? brasilApi(isbn) : Promise.resolve([]),
+    google(q, true), google(q, false), openLibrary(q),
+  ])
   const ok = (r) => (r.status === 'fulfilled' ? r.value : [])
   const googleFalhou = gPt.status === 'rejected' && gTodos.status === 'rejected'
-  if (googleFalhou && ol.status === 'rejected') {
+  if (googleFalhou && ol.status === 'rejected' && (!isbn || br.status === 'rejected')) {
     throw new Error('Não foi possível buscar agora. Verifique a internet ou cadastre manualmente.')
   }
 
   // junta tudo, remove repetidos (mesmo título + autor), português primeiro
   const vistos = new Set()
   const todos = []
-  for (const b of [...ok(gPt), ...ok(gTodos), ...ok(ol)]) {
+  for (const b of [...ok(br), ...ok(gPt), ...ok(gTodos), ...ok(ol)]) {
     const k = `${norm(b.titulo)}|${norm(b.autores).split(' ')[0] || ''}|${b.paginas_padrao || ''}`
     if (vistos.has(k)) continue
     vistos.add(k)
@@ -94,6 +118,7 @@ export async function buscarLivros(q) {
   const livros = [...todos.filter((b) => b.pt), ...todos.filter((b) => !b.pt)].slice(0, 30)
   return {
     livros,
-    aviso: googleFalhou ? 'A busca do Google Livros não respondeu agora; mostrando resultados de outra base, com menos edições brasileiras.' : null,
+    isbn,
+    aviso: googleFalhou && !ok(br).length ? 'A busca do Google Livros não respondeu agora; mostrando resultados de outra base, com menos edições brasileiras.' : null,
   }
 }

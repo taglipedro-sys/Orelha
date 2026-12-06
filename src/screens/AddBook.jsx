@@ -12,6 +12,7 @@ export default function AddBook({ onClose, onAdicionado }) {
   const [buscando, setBuscando] = useState(false)
   const [erroBusca, setErroBusca] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [isbnBuscado, setIsbnBuscado] = useState(null)
   const [escolhido, setEscolhido] = useState(null)
 
   async function buscar(termo = q) {
@@ -22,6 +23,7 @@ export default function AddBook({ onClose, onAdicionado }) {
       const r = await buscarLivros(termo)
       setResultados(r.livros)
       setAviso(r.aviso)
+      setIsbnBuscado(r.isbn)
     } catch (e) {
       setErroBusca(e.message)
       setResultados([])
@@ -31,7 +33,7 @@ export default function AddBook({ onClose, onAdicionado }) {
   }
 
   if (etapa === 'confirmar') return <Confirmar livro={escolhido} voltar={() => setEtapa('busca')} onClose={onClose} onAdicionado={onAdicionado} />
-  if (etapa === 'manual') return <Manual voltar={() => setEtapa('busca')} onClose={onClose} continuar={(l) => { setEscolhido(l); setEtapa('confirmar') }} />
+  if (etapa === 'manual') return <Manual isbn={isbnBuscado} voltar={() => setEtapa('busca')} onClose={onClose} continuar={(l) => { setEscolhido(l); setEtapa('confirmar') }} />
   if (etapa === 'scanner') {
     return (
       <Scanner onClose={() => setEtapa('busca')} onIsbn={(isbn) => { setQ(isbn); setEtapa('busca'); buscar(isbn) }} />
@@ -56,7 +58,11 @@ export default function AddBook({ onClose, onAdicionado }) {
 
       {resultados && !buscando && (
         <div className="section" style={{ marginTop: 16 }}>
-          {resultados.length === 0 && !erroBusca && <p className="center muted">Nenhum livro encontrado.</p>}
+          {resultados.length === 0 && !erroBusca && (
+            <p className="center muted" style={{ margin: '0 16px' }}>
+              {isbnBuscado ? `Nenhum livro encontrado com o ISBN ${isbnBuscado}. Cadastre manualmente: leva menos de um minuto.` : 'Nenhum livro encontrado.'}
+            </p>
+          )}
           {resultados.length > 0 && (
             <div className="group">
               {resultados.map((b) => (
@@ -81,14 +87,14 @@ export default function AddBook({ onClose, onAdicionado }) {
   )
 }
 
-function Manual({ voltar, onClose, continuar }) {
+function Manual({ isbn, voltar, onClose, continuar }) {
   const [titulo, setTitulo] = useState('')
   const [autores, setAutores] = useState('')
   const [capa, setCapa] = useState(null)
   return (
     <Sheet title="Cadastro manual" onClose={onClose} left={<button className="nav-btn" onClick={voltar}><Icon.back style={{ width: 20, height: 20 }} />Voltar</button>}
       right={<button className="nav-btn right" style={{ fontWeight: 600 }} disabled={!titulo.trim()}
-        onClick={() => continuar({ titulo: titulo.trim(), autores: autores.trim() || null, capa_url: capa, google_id: null, isbn: null, paginas_padrao: null })}>Seguir</button>}>
+        onClick={() => continuar({ titulo: titulo.trim(), autores: autores.trim() || null, capa_url: capa, google_id: null, isbn: isbn || null, paginas_padrao: null })}>Seguir</button>}>
       <div className="pad">
         <input className="field" placeholder="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} autoFocus />
         <input className="field" placeholder="Autor(a)" value={autores} onChange={(e) => setAutores(e.target.value)} />
