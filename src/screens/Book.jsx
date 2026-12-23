@@ -7,7 +7,7 @@ import { formatarDuracao, mediaDoLivro, paginasSessao, progresso, tempoSessao, t
 const ROTULO = { lendo: 'Lendo', quero_ler: 'Quero ler', lido: 'Lido', pausado: 'Pausado' }
 
 export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, concluir }) {
-  const { leituraPorId, sessoes, ativa, api, recarregar, toast } = useApp()
+  const { leituraPorId, sessoes, ativaDe, api, recarregar, toast } = useApp()
   const l = leituraPorId(id)
   const [notas, setNotas] = useState(null)
   const [menu, setMenu] = useState(false)
@@ -31,7 +31,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
   const faltam = l.paginas_total - l.pagina_atual
   const estimativaFalta = media && faltam > 0 ? media.seg * faltam : null
   const pph = media ? Math.round(3600 / media.seg) : null
-  const sessaoAtivaAqui = ativa?.leitura_id === id
+  const sessaoAtivaAqui = !!ativaDe(id)
   const lista = verTodas ? doLivro : doLivro.slice(0, 5)
 
   async function mudarStatus(status, extra = {}) {

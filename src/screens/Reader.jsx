@@ -3,8 +3,10 @@ import { Cover, Icon, useAgora, useTelaAcesa, vibrar } from '../ui.jsx'
 import { formatarCronometro, tempoSessao } from '../lib/calc.js'
 
 // Tela cheia do cronômetro
-export default function Reader({ minimizar, finalizar, novaNota }) {
-  const { ativa, leituraPorId, pausar, retomar, toast } = useApp()
+export default function Reader({ sessaoId, minimizar, finalizar, novaNota }) {
+  const { ativas, leituraPorId, pausar, retomar, toast } = useApp()
+  const ativa = ativas.find((s) => s.id === sessaoId) || null
+  const outras = ativas.length - 1
   const pausado = !!ativa?.pausado_em
   const agora = useAgora(1000, !!ativa && !pausado)
   useTelaAcesa(!!ativa && !pausado)
@@ -37,6 +39,7 @@ export default function Reader({ minimizar, finalizar, novaNota }) {
         <div className="muted" style={{ fontSize: 15 }}>desde a página {ativa.pagina_inicial ?? l.pagina_atual}</div>
         <div className="clock" aria-live="off">{formatarCronometro(seg)}</div>
         <div className="state">{pausado ? 'Pausado' : 'Tela mantida acesa enquanto você lê'}</div>
+        {outras > 0 && <div className="muted" style={{ fontSize: 13 }}>+ {outras} {outras === 1 ? 'outra leitura' : 'outras leituras'} em andamento</div>}
       </div>
       <div className="controls">
         <div>
@@ -56,26 +59,35 @@ export default function Reader({ minimizar, finalizar, novaNota }) {
   )
 }
 
-// Barrinha acima das abas quando a leitura está minimizada
+// Barrinhas acima das abas, uma por leitura em andamento
 export function MiniPlayer({ abrir }) {
-  const { ativa, leituraPorId } = useApp()
-  const agora = useAgora(1000, !!ativa && !ativa.pausado_em)
-  if (!ativa) return null
-  const l = leituraPorId(ativa.leitura_id)
+  const { ativas } = useApp()
+  if (!ativas.length) return null
+  return (
+    <div style={{ position: 'absolute', left: 8, right: 8, bottom: 'calc(62px + var(--safe-bottom))', zIndex: 19, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {ativas.slice(0, 3).map((s) => <Barra key={s.id} s={s} abrir={() => abrir(s.id)} />)}
+      {ativas.length > 3 && <div className="footnote center" style={{ margin: 0 }}>+ {ativas.length - 3} em andamento</div>}
+    </div>
+  )
+}
+
+function Barra({ s, abrir }) {
+  const { leituraPorId } = useApp()
+  const agora = useAgora(1000, !s.pausado_em)
+  const l = leituraPorId(s.leitura_id)
   if (!l) return null
   return (
     <button onClick={abrir} style={{
-      position: 'absolute', left: 8, right: 8, bottom: 'calc(62px + var(--safe-bottom))', zIndex: 19,
       display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px 8px 8px', borderRadius: 14,
-      background: 'var(--bar)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: '0 4px 20px rgba(0,0,0,.15)',
-      border: '0.5px solid var(--sep)', textAlign: 'left',
+      background: 'var(--card)', boxShadow: '0 4px 20px rgba(0,0,0,.15)',
+      border: '0.5px solid var(--sep)', textAlign: 'left', width: '100%',
     }}>
       <Cover livro={l.livro} w={30} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.livro.titulo}</div>
-        <div style={{ fontSize: 13, color: 'var(--label-2)' }}>{ativa.pausado_em ? 'Pausado' : 'Lendo agora'}</div>
+        <div style={{ fontSize: 13, color: 'var(--label-2)' }}>{s.pausado_em ? 'Pausado' : 'Lendo agora'}</div>
       </div>
-      <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17, color: 'var(--accent)', fontWeight: 600 }}>{formatarCronometro(tempoSessao(ativa, agora))}</div>
+      <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17, color: s.pausado_em ? 'var(--label-2)' : 'var(--accent)', fontWeight: 600 }}>{formatarCronometro(tempoSessao(s, agora))}</div>
     </button>
   )
 }

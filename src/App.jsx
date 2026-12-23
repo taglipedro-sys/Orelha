@@ -25,12 +25,11 @@ const ABAS = [
 
 export default function App() {
   const app = useApp()
-  const { usuario, ativa, pendente, prazoCheck, leituraPorId, iniciarSessao, encerrar, toast, carregado } = app
+  const { usuario, ativas, ativaDe, pendente, proximoCheck, leituraPorId, iniciarSessao, encerrar, toast, carregado } = app
   const [aba, setAba] = useState('inicio')
   const [livroId, setLivroId] = useState(null)
-  const [leitor, setLeitor] = useState(false)
+  const [leitor, setLeitor] = useState(null) // id da sessão aberta em tela cheia
   const [sheet, setSheet] = useState(null)
-  const [conflito, setConflito] = useState(null)
   const [recuperacao, setRecuperacao] = useState(veioDeRecuperacao)
   const [amigo, setAmigo] = useState(null)
   const [carta, setCarta] = useState(null) // { ler } | { escrever }
@@ -44,22 +43,27 @@ export default function App() {
     }
     return sessionStorage.getItem('orelha-convite')
   })
-  const agora = useAgora(1000, !!prazoCheck)
+  const agora = useAgora(1000, !!proximoCheck)
   const encerrandoRef = useRef(false)
 
-  // ---------- "Ainda está lendo?" ----------
+  // ---------- "Ainda está lendo?" (cada leitura tem o seu prazo; trata a que vence primeiro) ----------
+  const checando = proximoCheck?.s || null
+  const prazoCheck = proximoCheck?.prazo ?? null
   const prazoFinal = prazoCheck ? prazoCheck + CHECK_RESPOSTA_SEG * 1000 : null
   const perguntando = prazoCheck && agora >= prazoCheck && agora < prazoFinal
   useEffect(() => {
-    if (!ativa || !prazoFinal || agora < prazoFinal || encerrandoRef.current) return
+    if (!checando || !prazoFinal || agora < prazoFinal || encerrandoRef.current) return
     encerrandoRef.current = true
     // encerra no momento da pergunta: o minuto de espera não entra no tempo
-    encerrar(ativa, { fimEm: prazoCheck, auto: true })
-      .then(() => setLeitor(false))
+    encerrar(checando, { fimEm: prazoCheck, auto: true })
+      .then(() => setLeitor((id) => (id === checando.id ? null : id)))
       .catch((e) => toast(e.message))
       .finally(() => { encerrandoRef.current = false })
-  }, [agora, ativa, prazoFinal, prazoCheck, encerrar, toast])
+  }, [agora, checando, prazoFinal, prazoCheck, encerrar, toast])
   useEffect(() => { if (perguntando) vibrar([200, 100, 200]) }, [perguntando])
+  // espaço extra no fim das telas para as barrinhas das leituras em andamento
+  const barras = leitor ? 0 : Math.min(3, ativas.length)
+  useEffect(() => { document.documentElement.style.setProperty('--mini', `${barras * 58}px`) }, [barras])
 
   if (usuario === undefined) return <div className="spinner" style={{ marginTop: '40vh' }} />
   if (!usuario) return <Auth />
@@ -68,34 +72,26 @@ export default function App() {
   const escrever = (para) => setCarta({ escrever: true, para })
   const fechar = () => setSheet(null)
 
+  // várias leituras podem andar ao mesmo tempo, uma por livro
   async function ler(leitura) {
-    if (ativa) {
-      if (ativa.leitura_id === leitura.id) return setLeitor(true)
-      return setConflito(leitura)
-    }
+    const existente = ativaDe(leitura.id)
+    if (existente) return setLeitor(existente.id)
     try {
-      await iniciarSessao(leitura)
+      const s = await iniciarSessao(leitura)
       vibrar(15)
-      setLeitor(true)
+      setLeitor(s.id)
     } catch (e) { toast(e.message) }
   }
 
-  function finalizar(sessao, proximo) {
+  function finalizar(sessao) {
     setSheet({
       tipo: 'finalizar', sessao,
       depois: async ({ terminou, leitura }) => {
         setSheet(null)
-        setLeitor(false)
-        if (proximo) return ler2(proximo)
+        setLeitor((id) => (id === sessao.id ? null : id))
         if (terminou) setSheet({ tipo: 'concluir', leitura: { ...leitura, pagina_atual: leitura.paginas_total } })
       },
     })
-  }
-  async function ler2(leitura) {
-    try {
-      await iniciarSessao(leituraPorId(leitura.id) || leitura)
-      setLeitor(true)
-    } catch (e) { toast(e.message) }
   }
 
   const props = {
@@ -126,7 +122,7 @@ export default function App() {
     <>
       {tela}
 
-      {!leitor && <MiniPlayer abrir={() => setLeitor(true)} />}
+      {!leitor && <MiniPlayer abrir={(id) => setLeitor(id)} />}
 
       <nav className="tabbar">
         {ABAS.map((a) => (
@@ -137,8 +133,8 @@ export default function App() {
         ))}
       </nav>
 
-      {leitor && ativa && (
-        <Reader minimizar={() => setLeitor(false)} finalizar={(s) => finalizar(s)} novaNota={(l) => setSheet({ tipo: 'nota', leitura: l })} />
+      {leitor && ativas.some((s) => s.id === leitor) && (
+        <Reader sessaoId={leitor} minimizar={() => setLeitor(null)} finalizar={(s) => finalizar(s)} novaNota={(l) => setSheet({ tipo: 'nota', leitura: l })} />
       )}
 
       {carta?.ler && <LerCarta carta={carta.ler} onClose={() => setCarta(null)} responder={(p) => setCarta({ escrever: true, para: p })} />}
@@ -166,20 +162,12 @@ export default function App() {
           ]} />
       )}
 
-      {conflito && ativa && (
-        <Alert title="Você já está lendo"
-          message={`A leitura de “${leituraPorId(ativa.leitura_id)?.livro.titulo}” está em andamento. Finalizar e começar “${conflito.livro.titulo}”?`}
-          actions={[
-            { label: 'Finalizar e começar', bold: true, onClick: () => { const c = conflito; setConflito(null); finalizar(ativa, c) } },
-            { label: 'Cancelar', onClick: () => setConflito(null) },
-          ]} />
-      )}
 
-      {perguntando && ativa && (
-        <Alert title="Ainda está lendo?" message="Se não houver resposta, a leitura será encerrada."
+      {perguntando && checando && (
+        <Alert title="Ainda está lendo?" message={`${app.leituraPorId(checando.leitura_id)?.livro.titulo || 'Leitura'}: se não houver resposta, esta leitura será encerrada.`}
           actions={[
-            { label: 'Continuar lendo', bold: true, onClick: () => app.aindaLendo(ativa) },
-            { label: 'Finalizar', onClick: () => { app.aindaLendo(ativa); finalizar(ativa) } },
+            { label: 'Continuar lendo', bold: true, onClick: () => app.aindaLendo(checando) },
+            { label: 'Finalizar', onClick: () => { app.aindaLendo(checando); finalizar(checando) } },
           ]}>
           <div className="countdown">{Math.max(0, Math.ceil((prazoFinal - agora) / 1000))}s</div>
         </Alert>

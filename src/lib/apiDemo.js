@@ -91,7 +91,7 @@ export function criarApiDemo() {
       salvar()
     },
     async criarSessao(obj) {
-      if ((obj.fim == null) && db.sessoes.some((s) => !s.fim)) throw new Error('Já existe uma leitura em andamento.')
+      if ((obj.fim == null) && db.sessoes.some((s) => !s.fim && s.leitura_id === obj.leitura_id)) throw new Error('Este livro já tem uma leitura em andamento.')
       const s = { id: id(), inicio: agora(), fim: null, pausado_em: null, pausa_total_seg: 0, duracao_seg: null, pagina_inicial: null, pagina_final: null, tipo: 'cronometrada', encerrada_auto: false, ...obj }
       db.sessoes.push(s)
       salvar()

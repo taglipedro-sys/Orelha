@@ -277,11 +277,12 @@ export function EditarSessao({ sessao: s, onClose }) {
 
 // ---------- Concluir livro ----------
 export function Concluir({ leitura: l, onClose }) {
-  const { api, recarregar, ativa, encerrar, toast } = useApp()
+  const { api, recarregar, ativaDe, encerrar, toast } = useApp()
   const [nota, setNota] = useState(0)
   async function salvar() {
     try {
-      if (ativa?.leitura_id === l.id) await encerrar(ativa, { paginaFinal: l.paginas_total })
+      const ativa = ativaDe(l.id)
+      if (ativa) await encerrar(ativa, { paginaFinal: l.paginas_total })
       await api.atualizarLeitura(l.id, { status: 'lido', concluido_em: new Date().toISOString(), pagina_atual: l.paginas_total, nota: nota || null })
       await recarregar()
       toast('Mais um livro lido!')

@@ -3,13 +3,13 @@ import { Cover, Icon, ProgressBar, Ring, Screen } from '../ui.jsx'
 import { minutosHoje, progresso, saudacao, sequenciaDias } from '../lib/calc.js'
 
 export default function Home({ abrirLivro, ler, adicionarLivro }) {
-  const { perfil, leituras, sessoes, ativa, carregado } = useApp()
+  const { perfil, leituras, sessoes, ativas, ativaDe, carregado } = useApp()
   const lendo = leituras.filter((l) => l.status === 'lendo')
-  // o livro da sessão ativa (ou o mais recente) vem primeiro
-  const ordem = [...lendo].sort((a, b) => (ativa?.leitura_id === b.id) - (ativa?.leitura_id === a.id))
+  // livros com leitura em andamento vêm primeiro
+  const ordem = [...lendo].sort((a, b) => !!ativaDe(b.id) - !!ativaDe(a.id))
   const atual = ordem[0]
   const outros = ordem.slice(1)
-  const minHoje = minutosHoje(sessoes, ativa)
+  const minHoje = minutosHoje(sessoes, ativas)
   const meta = perfil?.meta_diaria_min
   const seq = sequenciaDias(sessoes)
   const primeiroNome = (perfil?.nome || '').split(' ')[0]
@@ -42,7 +42,7 @@ export default function Home({ abrirLivro, ler, adicionarLivro }) {
               </div>
               <ProgressBar valor={progresso(atual)} />
               <button className="btn primary mt16" onClick={() => ler(atual)}>
-                <Icon.play /> {ativa?.leitura_id === atual.id ? 'Voltar à leitura' : 'Continuar leitura'}
+                <Icon.play /> {ativaDe(atual.id) ? 'Voltar à leitura' : 'Continuar leitura'}
               </button>
             </div>
           </div>

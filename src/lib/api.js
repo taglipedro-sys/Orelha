@@ -109,7 +109,7 @@ function criarApiSupabase() {
 
     async criarSessao(obj) {
       const { data, error } = await sb.from('sessoes').insert(obj).select().single()
-      if (error?.code === '23505') throw new Error('Já existe uma leitura em andamento.')
+      if (error?.code === '23505') throw new Error('Este livro já tem uma leitura em andamento.')
       erro(error)
       return data
     },

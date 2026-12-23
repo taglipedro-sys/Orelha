@@ -74,7 +74,9 @@ export function AppProvider({ children }) {
     }
   }, [usuario?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ativa = useMemo(() => sessoes.find((s) => !s.fim) || null, [sessoes])
+  // leituras em andamento (pode haver várias, uma por livro)
+  const ativas = useMemo(() => sessoes.filter((s) => !s.fim), [sessoes])
+  const ativaDe = useCallback((leituraId) => ativas.find((s) => s.leitura_id === leituraId) || null, [ativas])
   const pendente = useMemo(
     () => sessoes.find((s) => s.fim && s.tipo === 'cronometrada' && s.pagina_final == null) || null,
     [sessoes],
@@ -134,11 +136,14 @@ export function AppProvider({ children }) {
   }, [leituras, recarregar])
 
   // Verificação "ainda está lendo?" — também cobre o app fechado por muito tempo
-  const prazoCheck = ativa && !ativa.pausado_em ? ultimaConfirmacao(ativa) + CHECK_INTERVALO_SEG * 1000 : null
+  // cada leitura em andamento tem seu próprio prazo; vale a que vence primeiro
+  const checks = ativas.filter((s) => !s.pausado_em).map((s) => ({ s, prazo: ultimaConfirmacao(s) + CHECK_INTERVALO_SEG * 1000 }))
+    .sort((a, b) => a.prazo - b.prazo)
+  const proximoCheck = checks[0] || null
 
   const valor = {
     api, usuario, perfil, leituras, sessoes, carregado, erroCarga,
-    social, recarregarSocial, cartasNaoLidas, avisosAmigos, meuId, ativa, pendente, prazoCheck,
+    social, recarregarSocial, cartasNaoLidas, avisosAmigos, meuId, ativas, ativaDe, pendente, proximoCheck,
     recarregar, toast, leituraPorId,
     iniciarSessao, pausar, retomar, encerrar, informarPagina, aindaLendo,
   }

@@ -96,10 +96,10 @@ export function segundosPorDia(sessoes) {
   return mapa
 }
 
-export function minutosHoje(sessoes, ativa) {
+export function minutosHoje(sessoes, ativas = []) {
   const hoje = chaveDia(new Date())
   let seg = segundosPorDia(sessoes)[hoje] || 0
-  if (ativa && chaveDia(ativa.inicio) === hoje) seg += tempoSessao(ativa)
+  for (const a of ativas) if (chaveDia(a.inicio) === hoje) seg += tempoSessao(a)
   return Math.floor(seg / 60)
 }
 
