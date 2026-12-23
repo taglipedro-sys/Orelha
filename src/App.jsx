@@ -7,6 +7,7 @@ import Auth from './screens/Auth.jsx'
 import Home from './screens/Home.jsx'
 import Shelf from './screens/Shelf.jsx'
 import Book from './screens/Book.jsx'
+import Discover from './screens/Discover.jsx'
 import Stats from './screens/Stats.jsx'
 import Profile, { NovaSenha } from './screens/Profile.jsx'
 import Reader, { MiniPlayer } from './screens/Reader.jsx'
@@ -18,6 +19,7 @@ import { Concluir, EditarSessao, Finalizar, Lancar, NovaNota, PaginaPendente } f
 const ABAS = [
   { id: 'inicio', label: 'Início', icon: Icon.home },
   { id: 'estante', label: 'Estante', icon: Icon.books },
+  { id: 'descobrir', label: 'Descobrir', icon: Icon.compass },
   { id: 'amigos', label: 'Amigos', icon: Icon.people },
   { id: 'stats', label: 'Estatísticas', icon: Icon.chart },
   { id: 'perfil', label: 'Perfil', icon: Icon.person },
@@ -119,6 +121,7 @@ export default function App() {
     tela = <Friends abrirAmigo={setAmigo} abrirCarta={(c) => setCarta({ ler: c })} adicionar={() => setSheet({ tipo: 'amigo' })} escrever={escrever} />
   } else if (aba === 'inicio') tela = <Home {...props} />
   else if (aba === 'estante') tela = <Shelf {...props} />
+  else if (aba === 'descobrir') tela = <Discover abrirSugestao={(livro) => setSheet({ tipo: 'sugestao', livro })} />
   else if (aba === 'stats') tela = <Stats abrirLivro={abrirLivro} />
   else tela = <Profile />
 
@@ -148,6 +151,7 @@ export default function App() {
         <AdicionarAmigo codigoInicial={convite} onClose={() => { sessionStorage.removeItem('orelha-convite'); setConvite(null) }} />
       )}
       {sheet?.tipo === 'adicionar' && <AddBook onClose={fechar} onAdicionado={(l) => { fechar(); setLivroId(l.id) }} />}
+      {sheet?.tipo === 'sugestao' && <AddBook sugestao={sheet.livro} onClose={fechar} onAdicionado={fechar} />}
       {sheet?.tipo === 'finalizar' && <Finalizar sessao={sheet.sessao} onClose={fechar} depois={sheet.depois} />}
       {sheet?.tipo === 'lancar' && <Lancar leitura={leituraPorId(sheet.leitura.id) || sheet.leitura} onClose={fechar} />}
       {sheet?.tipo === 'nota' && <NovaNota leitura={sheet.leitura} onClose={fechar} />}

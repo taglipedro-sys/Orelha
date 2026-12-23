@@ -11,7 +11,7 @@ export function pareceIsbn(q) {
   return d.length === 10 || d.length === 13
 }
 
-const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+export const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
 function deGoogle(item) {
   const v = item.volumeInfo || {}
@@ -32,7 +32,7 @@ function deGoogle(item) {
   }
 }
 
-function deOpenLibrary(doc) {
+export function deOpenLibrary(doc) {
   // com lang=por, `editions` traz a edição em português quando existe
   const ed = doc.editions?.docs?.[0]
   const pt = ed?.language?.includes('por') || false
@@ -48,6 +48,7 @@ function deOpenLibrary(doc) {
     editora: ed?.publisher?.[0] || null,
     ano: ed?.publish_date?.[0]?.match(/\d{4}/)?.[0] || null,
     pt,
+    link: doc.key ? `https://openlibrary.org${doc.key}` : null,
   }
 }
 
@@ -62,10 +63,11 @@ async function google(q, soPortugues) {
   return (j.items || []).map(deGoogle).filter((b) => b.titulo)
 }
 
+export const CAMPOS_OL = 'key,title,author_name,cover_i,number_of_pages_median,editions,editions.key,editions.title,editions.language,editions.cover_i,editions.isbn,editions.number_of_pages,editions.publisher,editions.publish_date'
+
 async function openLibrary(q) {
-  const campos = 'key,title,author_name,cover_i,number_of_pages_median,editions,editions.key,editions.title,editions.language,editions.cover_i,editions.isbn,editions.number_of_pages,editions.publisher,editions.publish_date'
   const busca = pareceIsbn(q) ? `isbn=${limparIsbn(q)}` : `q=${encodeURIComponent(q)}`
-  const r = await fetch(`https://openlibrary.org/search.json?${busca}&lang=por&limit=20&fields=${campos}`)
+  const r = await fetch(`https://openlibrary.org/search.json?${busca}&lang=por&limit=20&fields=${CAMPOS_OL}`)
   if (!r.ok) throw new Error('openlibrary ' + r.status)
   const j = await r.json()
   return (j.docs || []).map(deOpenLibrary)
