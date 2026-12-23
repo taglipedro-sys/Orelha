@@ -8,6 +8,7 @@
     "build": "vite build",
     "test": "node --test",
     "lint": "oxlint",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
