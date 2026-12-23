@@ -103,6 +103,12 @@ describe('previsaoLivro', () => {
     const p = previsaoLivro({ ...livro, id: 'novo' }, [sessao('2026-03-09T10:00:00', 20, 20), sessao('2026-03-10T10:00:00', 20, 20)])
     assert.deepEqual([p.pagsHora, p.origem, p.data], [60, 'geral', null])
   })
+  test('releitura aproveita o ritmo anterior, mas não a data', () => {
+    const releitura = { ...livro, id: 'b', livro_id: 'x' }
+    const s = [sessao('2026-03-09T10:00:00', 20, 20), sessao('2026-03-10T10:00:00', 20, 20)]
+    const p = previsaoLivro(releitura, s, [{ ...livro, livro_id: 'x' }, releitura])
+    assert.deepEqual([p.pagsHora, p.origem, p.data], [60, 'livro', null])
+  })
   test('última página: nada falta', () => {
     const p = previsaoLivro({ ...livro, pagina_atual: 200 }, [sessao('2026-03-09T10:00:00', 20, 20), sessao('2026-03-10T10:00:00', 20, 20)])
     assert.deepEqual([p.faltam, p.segFaltam, p.data], [0, null, null])
