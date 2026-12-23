@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from './store.jsx'
-import { Alert, Icon, useAgora, vibrar } from './ui.jsx'
+import { Alert, Icon, useAgora, useTelaAcesa, vibrar } from './ui.jsx'
 import { CHECK_RESPOSTA_SEG } from './lib/calc.js'
 import { veioDeRecuperacao } from './lib/api.js'
 import Auth from './screens/Auth.jsx'
@@ -45,6 +45,7 @@ export default function App() {
   })
   const agora = useAgora(1000, !!proximoCheck)
   const encerrandoRef = useRef(false)
+  useTelaAcesa(ativas.some((s) => !s.pausado_em)) // vale também com o cronômetro minimizado
 
   // ---------- "Ainda está lendo?" (cada leitura tem o seu prazo; trata a que vence primeiro) ----------
   const checando = proximoCheck?.s || null
@@ -57,8 +58,11 @@ export default function App() {
     // encerra no momento da pergunta: o minuto de espera não entra no tempo
     encerrar(checando, { fimEm: prazoCheck, auto: true })
       .then(() => setLeitor((id) => (id === checando.id ? null : id)))
-      .catch((e) => toast(e.message))
-      .finally(() => { encerrandoRef.current = false })
+      .then(() => { encerrandoRef.current = false })
+      .catch((e) => {
+        toast(e.message)
+        setTimeout(() => { encerrandoRef.current = false }, 30000) // sem internet: tenta de novo em 30 s
+      })
   }, [agora, checando, prazoFinal, prazoCheck, encerrar, toast])
   useEffect(() => { if (perguntando) vibrar([200, 100, 200]) }, [perguntando])
   // espaço extra no fim das telas para as barrinhas das leituras em andamento
@@ -166,8 +170,8 @@ export default function App() {
       {perguntando && checando && (
         <Alert title="Ainda está lendo?" message={`${app.leituraPorId(checando.leitura_id)?.livro.titulo || 'Leitura'}: se não houver resposta, esta leitura será encerrada.`}
           actions={[
-            { label: 'Continuar lendo', bold: true, onClick: () => app.aindaLendo(checando) },
-            { label: 'Finalizar', onClick: () => { app.aindaLendo(checando); finalizar(checando) } },
+            { label: 'Continuar lendo', bold: true, onClick: () => app.aindaLendo(app.vencidas(agora)) },
+            { label: 'Finalizar', onClick: () => { app.aindaLendo([checando]); finalizar(checando) } },
           ]}>
           <div className="countdown">{Math.max(0, Math.ceil((prazoFinal - agora) / 1000))}s</div>
         </Alert>

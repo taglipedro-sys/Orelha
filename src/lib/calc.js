@@ -18,17 +18,31 @@ export function paginasSessao(s) {
   return Math.max(0, s.pagina_final - s.pagina_inicial)
 }
 
-// Média de segundos por página — só sessões cronometradas (estimativas não contaminam)
+// Sessões do livro somando todas as leituras dele (a releitura aproveita o ritmo da leitura anterior)
+export function sessoesDoLivro(leitura, leituras, sessoes) {
+  const ids = new Set(leituras.filter((l) => l.livro_id === leitura.livro_id).map((l) => l.id))
+  return sessoes.filter((s) => ids.has(s.leitura_id))
+}
+
+// Média de segundos por página — só sessões cronometradas (estimativas não contaminam).
+// Sessão sem página informada: o tempo dela fica guardado e entra junto com a próxima
+// que tiver páginas, porque é nela que as páginas lidas antes aparecem.
 export function segundosPorPagina(sessoes) {
   let seg = 0
   let pags = 0
-  for (const s of sessoes) {
-    if (s.tipo !== 'cronometrada' || !s.fim) continue
+  const guardado = {}
+  const emOrdem = sessoes.filter((s) => s.fim).sort((a, b) => t(a.inicio) - t(b.inicio))
+  for (const s of emOrdem) {
     const p = paginasSessao(s)
     const d = tempoSessao(s)
-    if (p > 0 && d > 0) {
-      seg += d
+    if (s.tipo !== 'cronometrada') {
+      if (p > 0) guardado[s.leitura_id] = 0
+    } else if (p === 0) {
+      guardado[s.leitura_id] = (guardado[s.leitura_id] || 0) + d
+    } else if (d > 0) {
+      seg += d + (guardado[s.leitura_id] || 0)
       pags += p
+      guardado[s.leitura_id] = 0
     }
   }
   return pags > 0 ? seg / pags : null

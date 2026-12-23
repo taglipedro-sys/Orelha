@@ -1,5 +1,5 @@
 import { useApp } from '../store.jsx'
-import { Cover, Icon, useAgora, useTelaAcesa, vibrar } from '../ui.jsx'
+import { Cover, Icon, useAgora, vibrar } from '../ui.jsx'
 import { formatarCronometro, tempoSessao } from '../lib/calc.js'
 
 // Tela cheia do cronômetro
@@ -9,7 +9,6 @@ export default function Reader({ sessaoId, minimizar, finalizar, novaNota }) {
   const outras = ativas.length - 1
   const pausado = !!ativa?.pausado_em
   const agora = useAgora(1000, !!ativa && !pausado)
-  useTelaAcesa(!!ativa && !pausado)
   if (!ativa) return null
   const l = leituraPorId(ativa.leitura_id)
   if (!l) return null

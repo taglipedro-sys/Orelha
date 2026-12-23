@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Alert, Icon, Sheet, Stepper, dataCurta } from '../ui.jsx'
-import { formatarDuracao, mediaDoLivro, tempoSessao } from '../lib/calc.js'
+import { chaveDia, formatarDuracao, mediaDoLivro, sessoesDoLivro, tempoSessao } from '../lib/calc.js'
 
 const salvarBtn = (onClick, disabled, label = 'Salvar') => (
   <button className="nav-btn right" style={{ fontWeight: 600 }} disabled={disabled} onClick={onClick}>{label}</button>
@@ -11,6 +11,7 @@ const salvarBtn = (onClick, disabled, label = 'Salvar') => (
 export function Finalizar({ sessao, onClose, depois }) {
   const { leituraPorId, encerrar, toast } = useApp()
   const l = leituraPorId(sessao.leitura_id)
+  const [fimEm] = useState(() => Date.now()) // o tempo para quando você toca em Finalizar
   const [pagina, setPagina] = useState(l.pagina_atual)
   const [salvando, setSalvando] = useState(false)
   const lidas = Math.max(0, (pagina || 0) - (sessao.pagina_inicial ?? l.pagina_atual))
@@ -19,7 +20,7 @@ export function Finalizar({ sessao, onClose, depois }) {
   async function salvar() {
     setSalvando(true)
     try {
-      await encerrar(sessao, { paginaFinal: pagina })
+      await encerrar(sessao, { fimEm, paginaFinal: pagina })
       depois?.({ terminou, leitura: l })
     } catch (e) {
       toast(e.message)
@@ -31,7 +32,7 @@ export function Finalizar({ sessao, onClose, depois }) {
     <Sheet title="Finalizar leitura" onClose={onClose} right={salvarBtn(salvar, !Number.isFinite(pagina) || salvando)}>
       <div className="big-estimate" style={{ marginTop: 0 }}>
         <div className="muted" style={{ fontSize: 15 }}>Você leu por</div>
-        <div className="n">{formatarDuracao(tempoSessao(sessao))}</div>
+        <div className="n">{formatarDuracao(tempoSessao(sessao, fimEm))}</div>
       </div>
       <p className="hint mt24">Em que página você parou?</p>
       <Stepper value={pagina} onChange={setPagina} max={l.paginas_total} label="Página em que parou" />
@@ -80,7 +81,7 @@ function horarioDe(opcao, outro) {
 }
 
 export function Lancar({ leitura: l, onClose }) {
-  const { api, sessoes, recarregar, toast } = useApp()
+  const { api, leituras, sessoes, ativaDe, recarregar, toast } = useApp()
   const [pagina, setPagina] = useState(l.pagina_atual)
   const [quando, setQuando] = useState('agora')
   const [outroDia, setOutroDia] = useState('')
@@ -88,12 +89,13 @@ export function Lancar({ leitura: l, onClose }) {
   const [salvando, setSalvando] = useState(false)
 
   const lidas = Math.max(0, (pagina || 0) - l.pagina_atual)
-  const media = mediaDoLivro(sessoes.filter((s) => s.leitura_id === l.id), sessoes)
+  const media = mediaDoLivro(sessoesDoLivro(l, leituras, sessoes), sessoes)
   const estimadoMin = media ? Math.max(1, Math.round((media.seg * lidas) / 60)) : null
   const minutos = minEditado ?? estimadoMin
-  const valido = lidas > 0 && minutos > 0 && (quando !== 'outro' || outroDia)
+  const valido = lidas > 0 && minutos > 0 && (quando !== 'outro' || (outroDia && outroDia <= chaveDia(new Date())))
 
   async function salvar() {
+    if (ativaDe(l.id)) return toast('Finalize primeiro o cronômetro deste livro.')
     setSalvando(true)
     try {
       const fim = horarioDe(quando, outroDia)
@@ -151,7 +153,7 @@ export function Lancar({ leitura: l, onClose }) {
           ))}
           {quando === 'outro' && (
             <label className="row"><span className="grow">Data</span>
-              <input type="date" className="inline" style={{ width: 150 }} max={new Date().toISOString().slice(0, 10)} value={outroDia} onChange={(e) => setOutroDia(e.target.value)} />
+              <input type="date" className="inline" style={{ width: 150 }} max={chaveDia(new Date())} value={outroDia} onChange={(e) => setOutroDia(e.target.value)} />
             </label>
           )}
         </div>
@@ -228,9 +230,10 @@ export function NovaNota({ leitura: l, onClose }) {
 
 // ---------- Editar uma sessão ----------
 export function EditarSessao({ sessao: s, onClose }) {
-  const { api, recarregar, leituraPorId, toast } = useApp()
+  const { api, sessoes, recarregar, leituraPorId, toast } = useApp()
   const l = leituraPorId(s.leitura_id)
-  const [min, setMin] = useState(String(Math.round(tempoSessao(s) / 60)))
+  const minAntes = String(Math.round(tempoSessao(s) / 60))
+  const [min, setMin] = useState(minAntes)
   const [pi, setPi] = useState(s.pagina_inicial == null ? '' : String(s.pagina_inicial))
   const [pf, setPf] = useState(s.pagina_final == null ? '' : String(s.pagina_final))
   const [apagar, setApagar] = useState(false)
@@ -239,12 +242,19 @@ export function EditarSessao({ sessao: s, onClose }) {
 
   async function salvar() {
     try {
-      const dur = m * 60
+      const dur = min === minAntes ? tempoSessao(s) : m * 60 // sem mexer nos minutos, mantém os segundos
       const fim = new Date(new Date(s.inicio).getTime() + dur * 1000 + (s.pausa_total_seg || 0) * 1000)
+      // corrigiu a página final da última sessão: a página do livro acompanha
+      const ultima = sessoes.filter((x) => x.leitura_id === s.leitura_id && x.pagina_final != null)
+        .sort((a, b) => b.inicio.localeCompare(a.inicio))[0]
+      const acompanha = pf !== '' && ultima?.id === s.id && l?.pagina_atual === s.pagina_final
       await api.atualizarSessao(s.id, {
         duracao_seg: dur, fim: fim.toISOString(),
         pagina_inicial: pi === '' ? null : parseInt(pi, 10), pagina_final: pf === '' ? null : parseInt(pf, 10),
       })
+      if (acompanha) {
+        await api.atualizarLeitura(s.leitura_id, { pagina_atual: Math.min(l.paginas_total, parseInt(pf, 10)) })
+      }
       await recarregar()
       onClose()
     } catch (e) { toast(e.message) }

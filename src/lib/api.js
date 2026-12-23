@@ -113,6 +113,11 @@ function criarApiSupabase() {
       erro(error)
       return data
     },
+    async sessao(id) {
+      const { data, error } = await sb.from('sessoes').select('*').eq('id', id).maybeSingle()
+      erro(error)
+      return data
+    },
     async atualizarSessao(id, patch) {
       const { error } = await sb.from('sessoes').update(patch).eq('id', id)
       erro(error)

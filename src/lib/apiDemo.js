@@ -97,6 +97,9 @@ export function criarApiDemo() {
       salvar()
       return s
     },
+    async sessao(sid) {
+      return db.sessoes.find((s) => s.id === sid) || null
+    },
     async atualizarSessao(sid, patch) {
       Object.assign(db.sessoes.find((s) => s.id === sid), patch)
       salvar()
