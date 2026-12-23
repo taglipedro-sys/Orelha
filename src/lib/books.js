@@ -48,6 +48,7 @@ export function deOpenLibrary(doc) {
     editora: ed?.publisher?.[0] || null,
     ano: ed?.publish_date?.[0]?.match(/\d{4}/)?.[0] || null,
     pt,
+    obra: doc.key || null, // código da obra, igual em todas as edições
     link: doc.key ? `https://openlibrary.org${doc.key}` : null,
   }
 }

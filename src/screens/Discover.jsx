@@ -27,7 +27,7 @@ export default function Discover({ abrirSugestao }) {
       </div>
       {filtro === 'vendidos' ? <MaisVendidos />
         : !pronto ? <div className="spinner" />
-          : categoria ? <Categoria key={categoria.id} categoria={categoria} conhecidos={conhecidos} abrir={abrirSugestao} />
+          : categoria ? <Categoria key={categoria.id} categoria={categoria} leituras={leituras} conhecidos={conhecidos} abrir={abrirSugestao} />
             : <ParaVoce leituras={leituras} conhecidos={conhecidos} abrir={abrirSugestao} />}
     </Screen>
   )
@@ -94,7 +94,7 @@ function ParaVoce({ leituras, conhecidos, abrir }) {
   )
 }
 
-function Categoria({ categoria, conhecidos, abrir }) {
+function Categoria({ categoria, leituras, conhecidos, abrir }) {
   const [livros, setLivros] = useState(null)
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
@@ -102,7 +102,7 @@ function Categoria({ categoria, conhecidos, abrir }) {
   useEffect(() => {
     let vale = true
     setErro(false)
-    buscarCategoria(categoria, conhecidos).then((l) => vale && setLivros(l)).catch(() => vale && setErro(true))
+    buscarCategoria(categoria, leituras, conhecidos).then((l) => vale && setLivros(l)).catch(() => vale && setErro(true))
     return () => { vale = false }
   }, [categoria, tentativa]) // eslint-disable-line react-hooks/exhaustive-deps
 

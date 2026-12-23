@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { autoresPreferidos, buscaDaEstante, filtrarNovos, generosPreferidos, mesmoLivro, peso } from './recomendacoes.js'
+import { autoresPreferidos, buscaDaEstante, filtrarNovos, generosPreferidos, mesmoLivro, nomeLatino, peso } from './recomendacoes.js'
 
 const leitura = (titulo, autores, extra = {}, isbn = null) => ({ status: 'lido', nota: null, livro: { titulo, autores, isbn }, ...extra })
 
@@ -18,7 +18,17 @@ test('autores preferidos somam os livros e ignoram os mal avaliados', () => {
     leitura('D', 'Jorge Amado', { nota: 5 }),
     leitura('E', null, { nota: 5 }),
   ]
-  assert.deepEqual(autoresPreferidos(l), ['Clarice Lispector', 'Jorge Amado'])
+  assert.deepEqual(autoresPreferidos(l).map((a) => a.nome), ['Clarice Lispector', 'Jorge Amado'])
+})
+
+test('usa o código do autor quando a Open Library escreve o nome de outro jeito', () => {
+  const docs = [{ title: 'Преступление', author_name: ['Достоевский'], author_key: ['OL22242A'], editions: { docs: [{ title: 'Crime e Castigo', isbn: ['9788588808850'] }] } }]
+  assert.equal(autoresPreferidos([leitura('Crime e Castigo', 'Fiódor Dostoievski', {}, '9788588808850')], docs)[0].codigo, 'OL22242A')
+})
+
+test('reconhece a mesma obra com outro título', () => {
+  const [a, b] = [{ obra: '/works/OL1W', titulo: 'Mil novecentos e oitenta e quatro' }, { obra: '/works/OL2W', titulo: 'Outro' }]
+  assert.deepEqual(filtrarNovos([a, b], [{ titulo: '1984' }, { obra: '/works/OL1W' }]), [b])
 })
 
 test('reconhece o mesmo livro com subtítulo, acento e só o sobrenome do autor', () => {
@@ -42,4 +52,10 @@ test('gêneros vêm dos assuntos, pelo ISBN ou pelo título', () => {
 
 test('a busca da estante usa o ISBN e, sem ele, título e autor', () => {
   assert.equal(buscaDaEstante([leitura('X', 'Y', {}, '978-85'), leitura('O "Z": sub', 'Ana, Bia')]), 'isbn:97885 OR (title:"O  Z" AND author_name:"Ana")')
+})
+
+test('mostra o nome do autor em letras latinas', () => {
+  assert.equal(nomeLatino('Фёдор Достоевский'), 'Fiódor Dostoiévski')
+  assert.equal(nomeLatino('孙武 (Sun Tzu)'), 'Sun Tzu')
+  assert.equal(nomeLatino('Emily Brontë'), 'Emily Brontë')
 })
