@@ -211,15 +211,24 @@ textarea.field { min-height: 110px; resize: vertical; font-family: 'New York', '
 :root[data-escuro] .msg.ok { color: #30d158; }
 
 /* ---------- Estatísticas ---------- */
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.kpi { background: var(--card); border-radius: 14px; padding: 14px 12px; }
-.kpi .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.kpi .l { font-size: 13px; color: var(--label-2); margin-top: 2px; }
 .chart { background: var(--card); border-radius: 14px; padding: 16px; }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
-.bars div { flex: 1; background: var(--accent); border-radius: 3px 3px 1px 1px; min-height: 2px; opacity: .9; }
-.bars div.zero { background: var(--fill); opacity: 1; }
-.bars-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--label-2); margin-top: 6px; }
+.periodo-nav { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.periodo-nav button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.periodo-nav button:disabled { color: var(--label-3); }
+.periodo-nav svg { width: 18px; height: 18px; }
+.periodo-topo .n { font-size: 34px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.periodo-topo .l { font-size: 14px; color: var(--label-2); min-height: 18px; }
+.periodo-topo .l:first-child::first-letter { text-transform: uppercase; }
+.barras-topo { display: flex; justify-content: flex-end; font-size: 11px; color: var(--label-2); border-bottom: 0.5px solid var(--sep); padding-bottom: 2px; margin-top: 10px; }
+.barras { display: flex; }
+.barras button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.barras .trilho { height: 120px; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 0.5px solid var(--sep); }
+.barras i { display: block; width: calc(100% - 2px); max-width: 24px; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; transition: height .3s, opacity .2s; }
+.barras.mes i { border-radius: 3px 3px 0 0; }
+.barras i.zero { background: var(--fill); }
+.barras i.apagada { opacity: .35; }
+.barras .eixo { height: 16px; font-size: 11px; color: var(--label-2); margin-top: 4px; white-space: nowrap; }
+.periodo-num { margin: 12px -16px -12px; border-top: 0.5px solid var(--sep); border-radius: 0 0 14px 14px; }
 .detail-toggle { color: var(--accent); font-size: 15px; margin-top: 12px; }
 
 /* ---------- Toast / Alertas ---------- */

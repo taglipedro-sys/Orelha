@@ -69,7 +69,7 @@ export default function Profile() {
       <div className="section">
         <div className="group"><button className="row danger" onClick={() => setExcluir(true)}>Excluir minha conta</button></div>
       </div>
-      <p className="footnote center mt24">Orelha · versão 1.6</p>
+      <p className="footnote center mt24">Orelha · versão 1.7</p>
 
       {editar && (
         <EditarCampo {...editar} onClose={() => setEditar(null)} onSalvar={async (v) => {
@@ -119,7 +119,7 @@ export default function Profile() {
   )
 }
 
-function EditarCampo({ titulo, valor, numero, onClose, onSalvar }) {
+export function EditarCampo({ titulo, valor, numero, onClose, onSalvar }) {
   const [v, setV] = useState(String(valor ?? ''))
   return (
     <Sheet title={titulo} onClose={onClose} right={<button className="nav-btn right" style={{ fontWeight: 600 }} onClick={() => onSalvar(v)}>Salvar</button>}>
