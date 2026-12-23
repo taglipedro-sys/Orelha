@@ -205,7 +205,7 @@ function Lendo({ sessoes, leituras, abrirLivro, verTodos, setVerTodos }) {
     if (!p.data) return 'Ainda sem previsão de término'
     return `Previsão: ${diaMes(p.data)}${p.data.getFullYear() !== anoAtual ? ` de ${p.data.getFullYear()}` : ''}`
   }
-  const previsoes = lista.map((l) => ({ l, p: previsaoLivro(l, sessoes) }))
+  const previsoes = lista.map((l) => ({ l, p: previsaoLivro(l, sessoes, leituras) }))
   return (
     <div className="section">
       <div className="section-header"><h2>Lendo agora</h2></div>

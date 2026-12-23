@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../store.jsx'
 import { Alert, Cover, Icon, ProgressBar, Screen, Sheet, dataCurta } from '../ui.jsx'
 import { BotoesCapa } from './EscolherCapa.jsx'
-import { formatarDuracao, mediaDoLivro, paginasSessao, progresso, tempoSessao, totalSegundos } from '../lib/calc.js'
+import { formatarDuracao, mediaDoLivro, paginasSessao, progresso, sessoesDoLivro, tempoSessao, totalSegundos } from '../lib/calc.js'
 
 const ROTULO = { lendo: 'Lendo', quero_ler: 'Quero ler', lido: 'Lido', pausado: 'Pausado' }
 
 export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, concluir }) {
-  const { leituraPorId, sessoes, ativaDe, api, recarregar, toast } = useApp()
+  const { leituraPorId, leituras, sessoes, ativaDe, api, recarregar, toast } = useApp()
   const l = leituraPorId(id)
   const [notas, setNotas] = useState(null)
   const [menu, setMenu] = useState(false)
@@ -27,7 +27,7 @@ export default function Book({ id, voltar, ler, lancar, novaNota, editarSessao, 
 
   const doLivro = sessoes.filter((s) => s.leitura_id === id && s.fim)
   const total = totalSegundos(doLivro)
-  const media = mediaDoLivro(doLivro, sessoes)
+  const media = mediaDoLivro(sessoesDoLivro(l, leituras, sessoes), sessoes)
   const faltam = l.paginas_total - l.pagina_atual
   const estimativaFalta = media && faltam > 0 ? media.seg * faltam : null
   const pph = media ? Math.round(3600 / media.seg) : null

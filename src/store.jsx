@@ -7,8 +7,9 @@ export const useApp = () => useContext(Ctx)
 
 const chaveCheck = (sid) => `orelha-check-${sid}`
 export function ultimaConfirmacao(s) {
-  const v = Number(localStorage.getItem(chaveCheck(s.id)))
-  return v || new Date(s.inicio).getTime()
+  const local = Number(localStorage.getItem(chaveCheck(s.id))) || 0
+  const banco = s.confirmado_em ? new Date(s.confirmado_em).getTime() : 0
+  return Math.max(local, banco) || new Date(s.inicio).getTime()
 }
 export function confirmarAindaLendo(s) {
   localStorage.setItem(chaveCheck(s.id), String(Date.now()))
@@ -24,7 +25,14 @@ export function AppProvider({ children }) {
   const [social, setSocial] = useState({ amigos: [], recebidos: [], enviados: [], cartas: [], nomes: {} })
   const [toastMsg, setToastMsg] = useState(null)
   const [, setTick] = useState(0)
-  const aindaLendo = useCallback((s) => { confirmarAindaLendo(s); setTick((t) => t + 1) }, [])
+  // recebe todas as leituras cujo prazo já venceu: uma resposta vale para todas
+  const aindaLendo = useCallback((lista) => {
+    for (const s of lista) {
+      confirmarAindaLendo(s)
+      api.atualizarSessao(s.id, { confirmado_em: new Date().toISOString() }).catch(() => { /* fica salvo neste aparelho */ })
+    }
+    setTick((t) => t + 1)
+  }, [])
 
   const toast = useCallback((m) => {
     setToastMsg(m)
@@ -74,6 +82,14 @@ export function AppProvider({ children }) {
     }
   }, [usuario?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // outro aparelho pode ter mudado algo: recarrega quando o app volta para a frente
+  useEffect(() => {
+    if (!usuario) return
+    const aoVoltar = () => document.visibilityState === 'visible' && recarregar()
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => document.removeEventListener('visibilitychange', aoVoltar)
+  }, [usuario?.id, recarregar]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // leituras em andamento (pode haver várias, uma por livro)
   const ativas = useMemo(() => sessoes.filter((s) => !s.fim), [sessoes])
   const ativaDe = useCallback((leituraId) => ativas.find((s) => s.leitura_id === leituraId) || null, [ativas])
@@ -104,13 +120,19 @@ export function AppProvider({ children }) {
 
   const retomar = useCallback(async (s) => {
     const extra = Math.floor((Date.now() - new Date(s.pausado_em).getTime()) / 1000)
-    await api.atualizarSessao(s.id, { pausado_em: null, pausa_total_seg: (s.pausa_total_seg || 0) + Math.max(0, extra) })
+    await api.atualizarSessao(s.id, { pausado_em: null, pausa_total_seg: (s.pausa_total_seg || 0) + Math.max(0, extra), confirmado_em: new Date().toISOString() })
     confirmarAindaLendo(s)
     await recarregar()
   }, [recarregar])
 
   // Encerra a sessão. `fimEm` permite encerrar no momento da pergunta (encerramento automático).
   const encerrar = useCallback(async (s, { fimEm = Date.now(), paginaFinal = null, auto = false } = {}) => {
+    if (auto) {
+      // antes de encerrar sozinho, confere no banco se outro aparelho já confirmou, pausou ou finalizou
+      const atual = await api.sessao(s.id)
+      if (!atual || atual.fim || atual.pausado_em || ultimaConfirmacao(atual) > ultimaConfirmacao(s)) return recarregar()
+      s = atual
+    }
     let pausa = s.pausa_total_seg || 0
     if (s.pausado_em) pausa += Math.max(0, Math.floor((fimEm - new Date(s.pausado_em).getTime()) / 1000))
     const duracao = Math.max(0, Math.floor((fimEm - new Date(s.inicio).getTime()) / 1000) - pausa)
@@ -140,10 +162,11 @@ export function AppProvider({ children }) {
   const checks = ativas.filter((s) => !s.pausado_em).map((s) => ({ s, prazo: ultimaConfirmacao(s) + CHECK_INTERVALO_SEG * 1000 }))
     .sort((a, b) => a.prazo - b.prazo)
   const proximoCheck = checks[0] || null
+  const vencidas = (agora) => checks.filter((c) => agora >= c.prazo).map((c) => c.s)
 
   const valor = {
     api, usuario, perfil, leituras, sessoes, carregado, erroCarga,
-    social, recarregarSocial, cartasNaoLidas, avisosAmigos, meuId, ativas, ativaDe, pendente, proximoCheck,
+    social, recarregarSocial, cartasNaoLidas, avisosAmigos, meuId, ativas, ativaDe, pendente, proximoCheck, vencidas,
     recarregar, toast, leituraPorId,
     iniciarSessao, pausar, retomar, encerrar, informarPagina, aindaLendo,
   }

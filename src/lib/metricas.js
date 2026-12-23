@@ -1,5 +1,5 @@
 // Contas da tela de Estatísticas: períodos, sequência de dias e previsão de término (sem acesso a banco)
-import { chaveDia, inicioDoDia, mediaDoLivro, paginasSessao, segundosPorDia, sequenciaDias, totalSegundos } from './calc.js'
+import { chaveDia, inicioDoDia, mediaDoLivro, paginasSessao, segundosPorDia, sequenciaDias, sessoesDoLivro, totalSegundos } from './calc.js'
 
 const MIN_DIA_SEG = 60 // o dia só entra na sequência com pelo menos 1 minuto lido
 const JANELA_DIAS = 14 // a previsão de término usa o ritmo dos últimos 14 dias
@@ -90,9 +90,10 @@ export function sequencias(sessoes) {
 }
 
 // ---------- Ritmo e previsão de término de um livro ----------
-export function previsaoLivro(leitura, sessoes, hoje = new Date()) {
+// O ritmo aproveita leituras anteriores do mesmo livro; a data usa só a leitura atual.
+export function previsaoLivro(leitura, sessoes, leituras = [leitura], hoje = new Date()) {
   const doLivro = sessoes.filter((s) => s.leitura_id === leitura.id && s.fim)
-  const media = mediaDoLivro(doLivro, sessoes)
+  const media = mediaDoLivro(sessoesDoLivro(leitura, leituras, sessoes), sessoes)
   const faltam = Math.max(0, leitura.paginas_total - leitura.pagina_atual)
   const r = {
     faltam,
