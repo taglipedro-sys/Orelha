@@ -2,6 +2,7 @@
 
 export const CHECK_INTERVALO_SEG = 60 * 60 // pergunta "ainda está lendo?" a cada 1h
 export const CHECK_RESPOSTA_SEG = 60 // 1 minuto pra responder
+export const MIN_DIA_SEG = 60 // leitura mínima para o dia entrar na sequência
 
 const t = (d) => (d ? new Date(d).getTime() : null)
 
@@ -117,9 +118,10 @@ export function minutosHoje(sessoes, ativas = []) {
   return Math.floor(seg / 60)
 }
 
-// Dias seguidos com leitura (hoje ou ontem contam como "em dia")
+// Dias seguidos com pelo menos 1 minuto de leitura no total do dia (hoje ou ontem contam como "em dia")
 export function sequenciaDias(sessoes) {
-  const dias = new Set(Object.keys(segundosPorDia(sessoes)))
+  const porDia = segundosPorDia(sessoes)
+  const dias = new Set(Object.keys(porDia).filter((k) => porDia[k] >= MIN_DIA_SEG))
   let d = new Date()
   if (!dias.has(chaveDia(d))) d.setDate(d.getDate() - 1)
   let n = 0

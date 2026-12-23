@@ -19,6 +19,14 @@ npm run dev
 
 Abra `http://localhost:5173/?demo` para testar sem servidor. Nesse modo, os dados ficam só no navegador.
 
+## Rodar os testes
+
+```bash
+npm test
+```
+
+Conferem os cálculos de `src/lib/calc.js`. Usam o testador do próprio Node, sem instalar nada a mais.
+
 ## Publicar uma nova versão
 
 ```bash

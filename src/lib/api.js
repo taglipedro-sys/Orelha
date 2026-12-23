@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js'
 import { criarApiDemo } from './apiDemo.js'
+import { buscarTudo } from './paginar.js'
 
 function erro(e) {
   if (!e) return
@@ -81,11 +82,13 @@ function criarApiSupabase() {
     async carregarTudo() {
       const [l, s] = await Promise.all([
         sb.from('leituras').select('*, livro:livros(*)').neq('status', 'removido').order('updated_at', { ascending: false }),
-        sb.from('sessoes').select('*').order('inicio', { ascending: false }),
+        buscarTudo(() => sb.from('sessoes').select('*', { count: 'exact' })),
       ])
       erro(l.error)
       erro(s.error)
-      return { leituras: l.data.map(comCapa), sessoes: s.data }
+      // mais recentes primeiro
+      const sessoes = s.data.sort((a, b) => new Date(b.inicio) - new Date(a.inicio))
+      return { leituras: l.data.map(comCapa), sessoes }
     },
 
     async garantirLivro(dados) {

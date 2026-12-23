@@ -119,7 +119,7 @@ export default function App() {
     tela = <Friends abrirAmigo={setAmigo} abrirCarta={(c) => setCarta({ ler: c })} adicionar={() => setSheet({ tipo: 'amigo' })} escrever={escrever} />
   } else if (aba === 'inicio') tela = <Home {...props} />
   else if (aba === 'estante') tela = <Shelf {...props} />
-  else if (aba === 'stats') tela = <Stats />
+  else if (aba === 'stats') tela = <Stats abrirLivro={abrirLivro} />
   else tela = <Profile />
 
   return (
