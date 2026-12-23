@@ -71,6 +71,9 @@ export function criarApiDemo() {
         sessoes: [...db.sessoes].sort((a, b) => b.inicio.localeCompare(a.inicio)),
       }
     },
+    async livrosRemovidos() {
+      return db.leituras.filter((l) => l.status === 'removido').map((l) => comLivro(l).livro)
+    },
     async garantirLivro(dados) {
       const ex = dados.google_id && db.livros.find((b) => b.google_id === dados.google_id)
       if (ex) return ex

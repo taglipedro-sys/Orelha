@@ -91,6 +91,13 @@ function criarApiSupabase() {
       return { leituras: l.data.map(comCapa), sessoes }
     },
 
+    // livros tirados da estante: servem para não voltarem como recomendação
+    async livrosRemovidos() {
+      const { data, error } = await sb.from('leituras').select('livro:livros(titulo, autores)').eq('status', 'removido')
+      erro(error)
+      return data.map((l) => l.livro).filter(Boolean)
+    },
+
     async garantirLivro(dados) {
       if (dados.google_id) {
         const { data } = await sb.from('livros').select('*').eq('google_id', dados.google_id).maybeSingle()

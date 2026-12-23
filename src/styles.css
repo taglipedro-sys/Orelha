@@ -120,7 +120,7 @@ img { display: block; }
 .progress { height: 6px; background: var(--fill); border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
 .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); margin: 16px 0 6px; font-variant-numeric: tabular-nums; }
-.carousel { display: flex; gap: 14px; overflow-x: auto; padding: 4px 16px 8px; margin: 0 -16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.carousel { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding: 4px 16px 8px; margin: 0 -16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .carousel::-webkit-scrollbar { display: none; }
 .carousel .item { scroll-snap-align: start; width: 96px; flex: none; text-align: left; }
 .carousel .item .t { font-size: 13px; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -303,3 +303,11 @@ textarea.papel-texto { width: 100%; min-height: 55vh; border: 0; outline: none; 
 :root[data-escuro] .env-corpo { fill: #3a342b; stroke: #6b5e4a; }
 :root[data-escuro] .env-aba { fill: #443c31; stroke: #6b5e4a; }
 .selo-grande { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; font-family: Georgia, serif; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4px rgba(255,255,255,.22), 0 3px 8px rgba(0,0,0,.25); }
+
+/* ---------- Descobrir ---------- */
+.filtros { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px; scrollbar-width: none; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtros button { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--fill); font-size: 15px; font-weight: 500; }
+.filtros button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.mais-info { color: var(--accent); font-size: 15px; text-decoration: none; padding: 10px 0 0; }
+a.btn { text-decoration: none; }

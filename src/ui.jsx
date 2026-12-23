@@ -5,6 +5,7 @@ const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLineca
 export const Icon = {
   home: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" /></svg>),
   books: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><rect x="3" y="4" width="4" height="16" rx="1" /><rect x="8.5" y="4" width="4" height="16" rx="1" /><path d="m14.5 5.2 3.8-1 3.6 14.6-3.8 1z" /></svg>),
+  compass: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3z" /></svg>),
   chart: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>),
   person: (p) => (<svg viewBox="0 0 24 24" {...P} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>),
   plus: (p) => (<svg viewBox="0 0 24 24" {...P} strokeWidth="2.2" {...p}><path d="M12 5v14M5 12h14" /></svg>),

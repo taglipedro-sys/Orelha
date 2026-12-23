@@ -6,7 +6,7 @@ import Scanner from './Scanner.jsx'
 import { BotoesCapa } from './EscolherCapa.jsx'
 
 // Folha para adicionar um livro: busca → confirmar edição (páginas, formato, status)
-export default function AddBook({ onClose, onAdicionado }) {
+export default function AddBook({ onClose, onAdicionado, sugestao = null }) {
   const [etapa, setEtapa] = useState('busca') // busca | scanner | manual | confirmar
   const [q, setQ] = useState('')
   const [resultados, setResultados] = useState(null)
@@ -33,6 +33,7 @@ export default function AddBook({ onClose, onAdicionado }) {
     }
   }
 
+  if (sugestao) return <Confirmar livro={sugestao} statusInicial="quero_ler" onClose={onClose} onAdicionado={onAdicionado} />
   if (etapa === 'confirmar') return <Confirmar livro={escolhido} voltar={() => setEtapa('busca')} onClose={onClose} onAdicionado={onAdicionado} />
   if (etapa === 'manual') return <Manual isbn={isbnBuscado} voltar={() => setEtapa('busca')} onClose={onClose} continuar={(l) => { setEscolhido(l); setEtapa('confirmar') }} />
   if (etapa === 'scanner') {
@@ -107,11 +108,11 @@ function Manual({ isbn, voltar, onClose, continuar }) {
   )
 }
 
-function Confirmar({ livro, voltar, onClose, onAdicionado }) {
+function Confirmar({ livro, voltar, onClose, onAdicionado, statusInicial = 'lendo' }) {
   const { api, recarregar, toast } = useApp()
   const [paginas, setPaginas] = useState(livro.paginas_padrao ? String(livro.paginas_padrao) : '')
   const [formato, setFormato] = useState('fisico')
-  const [status, setStatus] = useState('lendo')
+  const [status, setStatus] = useState(statusInicial)
   const [paginaAtual, setPaginaAtual] = useState('')
   const [salvando, setSalvando] = useState(false)
   const n = parseInt(paginas, 10)
@@ -138,12 +139,13 @@ function Confirmar({ livro, voltar, onClose, onAdicionado }) {
   }
 
   return (
-    <Sheet title="Sua edição" onClose={onClose} left={<button className="nav-btn" onClick={voltar}><Icon.back style={{ width: 20, height: 20 }} />Voltar</button>}
+    <Sheet title="Sua edição" onClose={onClose} left={voltar && <button className="nav-btn" onClick={voltar}><Icon.back style={{ width: 20, height: 20 }} />Voltar</button>}
       right={<button className="nav-btn right" style={{ fontWeight: 600 }} disabled={!valido || salvando} onClick={salvar}>Adicionar</button>}>
       <div className="book-head" style={{ paddingTop: 0 }}>
         <Cover livro={livro} w={90} />
         <h1 style={{ fontSize: 20 }}>{livro.titulo}</h1>
         <div className="author">{livro.autores}</div>
+        {livro.link && <a className="mais-info" href={livro.link} target="_blank" rel="noreferrer">Ver detalhes na Open Library</a>}
       </div>
       <div className="section">
         <div className="group">

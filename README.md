@@ -39,7 +39,8 @@ Depois envie o conteúdo de `dist/` para a branch `gh-pages`.
 
 | Pasta | O que tem |
 |---|---|
-| `src/screens/` | Telas: Início, Estante, Livro, Leitor (cronômetro), Estatísticas, Perfil |
+| `src/screens/` | Telas: Início, Estante, Livro, Leitor (cronômetro), Descobrir, Estatísticas, Perfil |
+| `src/lib/recomendacoes.js` | Aba Descobrir: recomendações e categorias (Open Library) |
 | `src/lib/calc.js` | Regras: tempo, médias, estimativas, sequência de dias |
 | `src/lib/api.js` | Comunicação com o Supabase |
 | `src/lib/apiDemo.js` | Versão de demonstração (`?demo`) |
