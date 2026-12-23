@@ -221,9 +221,16 @@ describe('sequenciaDias', () => {
     fixarAgora('2018-02-18T23:30:00') // a última hora de 17/02/2018 se repetiu
     assert.equal(sequenciaDias(em('2018-02-18', '2018-02-17', '2018-02-16')), 3)
   })
-  // Erro conhecido: hoje o resultado é 2. Está como "todo" até a decisão sobre mudar o cálculo.
-  test('sessão de 0 segundo não conta como dia de leitura', { todo: 'hoje ela conta' }, () => {
-    assert.equal(sequenciaDias([encerrada('2026-03-10T10:00:00', 0), ...em('2026-03-09')]), 1)
+  test('o dia precisa de pelo menos 1 minuto de leitura', () => {
+    for (const [seg, dias] of [[0, 1], [59, 1], [60, 2]]) {
+      assert.equal(sequenciaDias([encerrada('2026-03-10T10:00:00', seg), ...em('2026-03-09')]), dias, `${seg} s`)
+    }
+  })
+  test('sessões curtas do mesmo dia somam para chegar a 1 minuto', () => {
+    assert.equal(sequenciaDias([encerrada('2026-03-10T10:00:00', 30), encerrada('2026-03-10T11:00:00', 30)]), 1)
+  })
+  test('um dia com menos de 1 minuto interrompe a sequência', () => {
+    assert.equal(sequenciaDias([encerrada('2026-03-09T10:00:00', 10), ...em('2026-03-10', '2026-03-08')]), 1)
   })
 })
 
